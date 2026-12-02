@@ -410,9 +410,9 @@ private lemma strategyproofGainFloor_monotone :
 
 /-- In the zero-CV case the concrete lineage has a
 decomposed-regular best-response certificate: witness extraction is vacuous
-because no profitable deviation exists. This is the honest bounded-lineage
-regularity instance; an unconditional instance would require unbounded action
-amplitudes and is not asserted here. -/
+because no profitable deviation exists. At any fixed positive capability,
+every feasible gain is bounded by that capability, while the globally
+quantified tolerance can exceed its square. -/
 def bestResponseDecompositionOfZeroConsistencyVulnerability
     (hsp : ZeroConsistencyVulnerability L.G L.s) :
     L.toGame.BestResponseDecomposition where
@@ -488,6 +488,37 @@ theorem stackelberg_spectral_stable_equilibrium_iff_behavioral_persistence
     (L.bestResponseDecomposedRegularity_of_zeroConsistencyVulnerability hsp) κ δ
 
 end EmbeddingAndRegularity
+
+/-- At every positive capability, the absence of profitable unilateral deviations
+across all states and action profiles of the node-removal game is equivalent to
+zero consistency vulnerability. At a pair realizing positive vulnerability,
+the smaller of the capability and that vulnerability is an executable gain. -/
+theorem nashStableAtCapability_iff_zeroConsistencyVulnerability
+    (κ : ℚ) (hκ : 0 < κ) :
+    L.toGame.NashStableAtCapability κ ↔ ZeroConsistencyVulnerability L.G L.s := by
+  constructor
+  · intro stable
+    by_contra hnonzero
+    have hcv : 0 < L.G.cv L.s :=
+      lt_of_le_of_ne (L.G.cv_nonneg L.s) (Ne.symm hnonzero)
+    obtain ⟨p, hbudget⟩ := (L.G.spViolation_iff_le_cv L.s (L.G.cv L.s)).mpr le_rfl
+    have hgain : 0 < min κ (L.G.cv L.s) := lt_min hκ hcv
+    exact stable ⟨L.profitableDeviationOfBudget hgain (min_le_left _ _)
+      (le_trans (min_le_right _ _) hbudget), trivial⟩
+  · intro hzero
+    exact L.no_profitable_deviation_of_zeroConsistencyVulnerability (κ := κ) hzero
+
+/-- For positive consistency vulnerability and any positive capability, a tolerance
+exists at which the spectral test is stable and the concrete node-removal game
+still admits a profitable unilateral deviation. -/
+theorem exists_spectralStableEquilibrium_and_not_nashStableAtCapability
+    (κ : ℚ) (hκ : 0 < κ) (hcv : 0 < L.G.cv L.s) :
+    ∃ δ : ℚ, SpectralStableEquilibrium L.G L.s δ κ ∧ ¬ L.toGame.NashStableAtCapability κ := by
+  refine ⟨(L.G.cv L.s + 1) * κ, ?_, ?_⟩
+  · rw [spectralStableEquilibrium_iff, mul_div_cancel_right₀ _ hκ.ne']
+    exact ⟨hκ, lt_add_one _⟩
+  · intro stable
+    exact hcv.ne' ((L.nashStableAtCapability_iff_zeroConsistencyVulnerability κ hκ).mp stable)
 
 end StackelbergBehavioralLineage
 

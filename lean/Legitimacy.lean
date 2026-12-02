@@ -135,6 +135,7 @@ import Legitimacy.Behavioral.ConstitutionalAIVerdict
 import Legitimacy.Behavioral.ConstitutionalAIWitnesses
 import Legitimacy.Behavioral.GovernanceGame
 import Legitimacy.Behavioral.SpectralEmbedding
+import Legitimacy.Behavioral.ResponseRegularity
 import Legitimacy.Reflective.FixedPointSystem
 import Legitimacy.Reflective.Depth2
 import Legitimacy.Reflective.GeneratorBoxConstruction

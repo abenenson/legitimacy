@@ -668,6 +668,17 @@ Lean evidence:
 - `Legitimacy.zeroConsistencyVulnerability_has_arbitrarily_large_stable_equilibria`
   `lean/Legitimacy/Spectral/Dynamics/StackelbergConvergence.lean:167`
 
+- `Legitimacy.BehavioralGovernanceGame.bestResponseRegularity_iff_gameStrategyproof`
+  `lean/Legitimacy/Behavioral/ResponseRegularity.lean:26`
+- `Legitimacy.BehavioralGovernanceGame.gameStrategyproof_iff_unilateral_utility_eq`
+  `lean/Legitimacy/Behavioral/ResponseRegularity.lean:137`
+- `Legitimacy.BehavioralGovernanceGame.binaryChoiceGame_bestResponseRegularAt_iff`
+  `lean/Legitimacy/Behavioral/ResponseRegularity.lean:117`
+- `Legitimacy.StackelbergBehavioralLineage.nashStableAtCapability_iff_zeroConsistencyVulnerability`
+  `lean/Legitimacy/Behavioral/StackelbergLineage.lean:496`
+- `Legitimacy.StackelbergBehavioralLineage.exists_spectralStableEquilibrium_and_not_nashStableAtCapability`
+  `lean/Legitimacy/Behavioral/StackelbergLineage.lean:514`
+
 Rust evidence:
 
 - `src::spectral::critical::sp_violation`
@@ -675,8 +686,12 @@ Rust evidence:
 - `src::spectral::tests::critical_capability_matches_reciprocal_cv_on_uniform_triangle`
   `src/spectral/critical.rs:120`
 
-Reviewer note: this characterizes the formal spectral equilibrium predicate, not
-arbitrary strategic behavior by deployed models.
+Reviewer note: the spectral theorem quantifies over a fixed graph and signal. In the
+concrete node-removal game, every positive capability permits a profitable move
+when consistency vulnerability is positive, including at a tolerance where the
+spectral test is stable. Global best-response regularity already implies
+strategyproofness under the game’s capability bound. A pair-local condition
+admits a half-unit gain in the finite binary game. [Paper 04, section 5.4](../papers/04-spectral-scaling.md#54-the-game-behind-the-surrogate-a-concrete-behavioral-realization)
 
 ### C22. Verification capacity transmits to the same `C*` threshold.
 

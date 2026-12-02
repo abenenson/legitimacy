@@ -7,6 +7,7 @@
 # inheritance is intentionally NOT supported — every new Reflective module must
 # add its own line below with an explicit justification. A future module that
 # makes executable/extractor-adjacent claims must NOT inherit this exemption.
+lean/Legitimacy/Behavioral/ResponseRegularity.lean Lean-only-by-design: equilibrium and payoff theorems about a rational game, including a finite witness for local regularity.
 lean/Legitimacy/Reflective/PolicyAtom.lean Lean-only-by-design: theoretical modal substrate (atom types); no Rust counterpart.
 lean/Legitimacy/Reflective/Encoding.lean Lean-only-by-design: theoretical modal substrate (per-predicate encoders); no Rust counterpart.
 lean/Legitimacy/Reflective/FixedPointSystem.lean Lean-only-by-design: theoretical modal substrate (ReflectiveBoxSubstrate class + core fixed-point program); no Rust counterpart.
