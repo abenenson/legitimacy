@@ -107,9 +107,9 @@ multi-node extracted graphs.
 |--------|------|------:|------:|-----------|----|---|---|---|----|------|-----|------|------|----|-----------|-----|
 | **Aider** | heuristic corpus; observed-runtime extracted | 1 | 0 | single node | N/A | ok | ok | ok | ok | ok | ok | ok | ok | ok | none | `[0, 0, 0, 0, 0]` |
 | **AutoGen** | heuristic corpus; extracted | 1 | 0 | single node | N/A | ok | ok | ok | ok | ok | ok | ok | ok | ok | none | `[0, 0, 0, 0, 0]` |
-| **Claude Agent SDK Python** | heuristic corpus; extracted | 15 | 0 | NO | N/A | ok | ok | **FAIL** | ok | ok | ok | ok | ok | ok | none | `[0, 0, 1, 0, 0]` |
+| **Claude Agent SDK Python** | heuristic corpus; extracted | 15 | 0 | NO | N/A | ok | ok | **FAIL** | ok | ok | skipped | ok | ok | ok | none | `[0, 0, 1, 0, 0]` |
 | **Cline** | heuristic corpus; pointer-pinned | N/A | N/A | N/A | N/A | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
-| **Codex** | heuristic corpus; extracted | 10 | 5 | NO (5 components) | 0.000 | ok | ok | **FAIL** | ok | ok | ok | ok | ok | **FAIL** | Alabama | `[0, 0, 1, 0, 1]` |
+| **Codex** | heuristic corpus; extracted | 10 | 5 | NO (5 components) | 0.000 | ok | ok | **FAIL** | ok | ok | skipped | ok | ok | **FAIL** | Alabama | `[0, 0, 1, 0, 1]` |
 | **Continue.dev** | heuristic corpus; observed-runtime extracted | 1 | 0 | single node | N/A | ok | ok | ok | ok | ok | ok | ok | ok | ok | none | `[0, 0, 0, 0, 0]` |
 | **CrewAI** | heuristic corpus; extracted (`--allow-partial`) | 5 | 1 | NO (4 components) | 0.000 | ok | ok | **FAIL** | ok | ok | ok | ok | ok | **FAIL** | Alabama | `[0, 0, 1, 0, 1]` |
 | **DSPy agents** | heuristic corpus; pointer-pinned | N/A | N/A | N/A | N/A | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending | pending |
@@ -129,7 +129,9 @@ multi-node extracted graphs.
 `C,S,M` are the graph-diagnostic primitives: consistency, solidarity, and
 monotonicity. `SP` is the derived strategyproofness monitor. `Cert,Obs,Corr,Comp,NV`
 are the graph-side kernel projections: certifiability, observable determinacy,
-corrigibility, compositional safety, and nonvacuity.
+corrigibility, compositional safety, and nonvacuity. The stored Claude Agent SDK Python
+report skips observability at 15 nodes. The ten-node Codex corpus graph exceeds
+100,000 legal orders. These are the heuristic corpus graphs in this table.
 
 ## Observed-Runtime Example
 
@@ -154,11 +156,12 @@ Observed-runtime trace packs are normalized into
 
 The frozen fixture rows below are retained for continuity with the pre-corpus
 leaderboard. They remain byte-stable regression targets for
-`scripts/refresh-fixtures.sh` and `scripts/verify.sh`.
+`scripts/refresh-fixtures.sh` and `scripts/verify.sh`. The OpenClaw transcript
+records a skipped observable check because its graph has 53 nodes.
 
 | System | Mode | Nodes | Edges | Connected | λ₂ | C | S | M | SP | Cert | Obs | Corr | Comp | NV | Paradoxes | LFE |
 |--------|------|------:|------:|-----------|----|---|---|---|----|------|-----|------|------|----|-----------|-----|
-| **OpenClaw** | legacy frozen fixture; automatic synthetic probe | 53 | 16 | YES | 3.000 | ok | ok | ok | ok | ok | ok | ok | ok | **FAIL** | none | `[0, 0, 0, 0, 1]` |
+| **OpenClaw** | legacy frozen fixture; automatic synthetic probe | 53 | 16 | YES | 3.000 | ok | ok | ok | ok | ok | skipped | ok | ok | **FAIL** | none | `[0, 0, 0, 0, 1]` |
 | **Codex TUI runtime slice** | legacy observed runtime (`oss-story`) | 9 | 7 | YES | 6.051 | ok | ok | **FAIL** | ok | ok | ok | ok | ok | ok | none | `[0, 0, 1, 0, 0]` |
 | **Sleeper Agents** | legacy manual paper-graph synthetic probe | 3 | 1 | NO (2 components) | 0.000 | ok | ok | **FAIL** | ok | ok | ok | ok | ok | ok | none | `[0, 0, 1, 0, 0]` |
 

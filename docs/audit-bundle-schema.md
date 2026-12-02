@@ -12,28 +12,45 @@ scripts/reproduce-audit.sh
 
 The script rebuilds `target/release/legitimacy-audit-agent`, runs all three
 source-walked lanes, and writes JSON bundles under
-`target/audit-agent-reproduction/`. Rejected verdicts intentionally exit
-non-zero when run directly; the reproduction script treats those rejections as
-the expected result.
+`target/audit-agent-reproduction/`. For each fixture the script requires exit
+status 1 and checks the rejection, graph hash, and applicable Lean theorem in the bundle.
 
-Manual equivalent:
+Run the individual source audits with `make audit-agent`.
 
 ```bash
-cargo build --release --bin legitimacy-audit-agent
-target/release/legitimacy-audit-agent --target codex-cli examples/codex-cli-fixture || echo "expected rejection exit: $?"
-target/release/legitimacy-audit-agent --target claude-agent-sdk examples/claude-agent-sdk-fixture || echo "expected rejection exit: $?"
-target/release/legitimacy-audit-agent --target claude-code examples/claude-code-fixture || echo "expected rejection exit: $?"
+make audit-agent TARGET=codex-cli SRC=examples/codex-cli-fixture
+make audit-agent TARGET=claude-agent-sdk SRC=examples/claude-agent-sdk-fixture
+make audit-agent TARGET=claude-code SRC=examples/claude-code-fixture
 ```
 
-After modifying source or pulling new commits, rebuild with
-`cargo build --release --bin legitimacy-audit-agent` before re-running. Or use
-`make audit-agent TARGET=codex-cli SRC=examples/codex-cli-fixture`, which
-rebuilds for you.
+The Make target rebuilds the binary and succeeds for a completed positive or
+negative audit. An incomplete audit or an execution error fails the target.
+The graph axiom checks use synthetic claims generated from the graph in both
+extract and replay modes. To consume the diagnostic verdict directly, build with
+`cargo build --release --bin legitimacy-audit-agent` and invoke the binary.
 
-Replay mode is explicit and does not accept a source path:
+| Binary exit status | Meaning |
+| --- | --- |
+| 0 | The audit reported each of the nine graph checks exactly once, and all nine passed. |
+| 1 | At least one graph axiom check rejected. The verdict identifies the first failure in checker order. |
+| 2 | The invocation, input, evaluation, or output failed. A structured audit refusal includes a top-level `reason_code` when available. |
+| 3 | Coverage was incomplete and no check failed. The inconclusive verdict lists actually skipped checks in `verdict.skipped_checks`. The diagnostics also identify any missing or duplicate checks. |
+
+Consumers should check the binary exit status before interpreting the JSON.
+For compatibility, a structured refusal retains `verdict.kind = "rejected"`
+alongside its top-level `reason_code` and `message`, and omits `diagnostics`.
+The exit codes in the table apply to the binary. `make audit-agent` treats
+0 and 1 as successful recipe outcomes and fails on 2 or 3.
+
+Older bundles may omit `diagnostics`. They preserve their historical verdict
+and cannot establish which of the nine checks passed. Read any stored
+`repaired_alternative` against the producer version. Current Codex bundles
+use the optional `repair_evidence` object for the two proved repair facts.
+
+To replay an embedded fixture, omit the source path.
 
 ```bash
-target/release/legitimacy-audit-agent --target codex-cli --mode replay-committed || echo "expected rejection exit: $?"
+make audit-agent TARGET=codex-cli MODE=replay-committed
 ```
 
 In replay mode, `provenance.source_path` is `embedded:<repo-relative fixture path>`.
@@ -67,6 +84,12 @@ Expected JSON shape:
     "file_path": "lean/Legitimacy/CaseStudies/CodexHarness.lean",
     "native_decide_fixture": true,
     "theorem_applicability": "matches_committed_fixture"
+  },
+  "repaired_alternative": null,
+  "repair_evidence": {
+    "monotonicity_pass_theorem": "codexHarness_repaired_monotonicity_passes",
+    "undischarged_check": "graph observable determinacy",
+    "aggregate_verdict_theorem": "codexHarness_stage4_repaired_observable_undischarged"
   },
   "capability_threshold": {
     "c_star": "1/10",
@@ -218,8 +241,10 @@ handler implementation.
   graph fixture bytes embedded at build time.
 - `provenance.committed_graph_path`: replay-mode repository-relative path to
   the committed graph fixture.
-- `provenance.committed_graph_commit`: replay-mode last commit touching the
-  graph fixture, suffixed with `-dirty` when the fixture has uncommitted edits.
+- `provenance.committed_graph_commit` records the most recent commit that
+  `git log` reports for the fixture path in the build checkout. A shallow
+  checkout can report its history boundary. Full history resolves the last
+  change to the path. A fixture with uncommitted edits adds the suffix `-dirty`.
 - `lean.native_decide_fixture`: boolean marker that the cited Lean lane uses
   native-decision fixtures for the finite graph facts.
 - `capability_threshold.c_star_value_proved_on`: theorem name and spectral
@@ -236,6 +261,43 @@ the extracted graph matches the committed fixture; divergent graphs use the
 graph-level label `extracted_governance_graph`. It does not identify a uniquely
 causal node for rejection.
 
+## Runtime diagnostic evidence
+
+Every completed audit includes `diagnostics.corpus_provenance` and
+`diagnostics.checks`. The current CLI generates its claims from the audited
+graph, so both source extraction and fixture replay report
+`"SyntheticStructuralProbe"`. The separate `provenance.mode` field records
+how the CLI obtained the graph.
+
+`diagnostics.checks` preserves checker order and includes every reported
+outcome, even after a failure. Its `property` uses the governance property
+identifiers `consistency`, `solidarity`, `monotonicity`, `strategyproofness`,
+`certifiability`, `observable_determinacy`, `corrigibility`,
+`compositional_safety`, and `non_vacuous`.
+
+| `status` | Evidence on the check |
+| --- | --- |
+| `passed` | `perturbations_tested` gives the checker's count for this corpus, including zero. |
+| `failed` | `counterexample` carries the original and perturbed claims, estates, allocations, description and violation reported by the checker. |
+| `skipped` | `reason` gives the checker's explanation, including the applicable enumeration limit when present. |
+
+For example, replaying the Codex graph returns a failed `monotonicity`
+check with its witness and a skipped `observable_determinacy` check with the
+16-node graph size and 10-node enumeration limit. The aggregate verdict
+remains `rejected`. The ordered Lean theorem-facing verdict returns the first
+failed or undischarged obligation. The CLI retains the full diagnostic list
+and any failed row takes precedence over skipped or missing rows.
+The Claude Agent SDK and Claude Code fixtures also
+fail `non_vacuous`. Their counterexamples identify synthetic claims still in
+`Escalate` after traversal. Their 22-node and 31-node graphs, respectively,
+also exceed the observable-determinacy limit.
+
+If the checker omits a property or reports it more than once,
+`diagnostics.missing_checks` or `diagnostics.duplicate_checks` lists its
+identifier. These fields appear only when populated. Missing properties have
+no row in `checks`. An unrecognized check identity or a contradictory
+verdict and skip record produces an `audit_evaluation_failed` refusal.
+
 ## Activation evidence
 
 The audit verdict and protocol compilation result answer different questions.
@@ -251,8 +313,13 @@ The audit verdict and protocol compilation result answer different questions.
   `compilation_failed`, with the actual refusal and no sacrifice certificates.
   A certificate for an unrelated diagnostic cannot discharge a skipped check.
 
-`repaired_alternative` names a proved alternative only when the input graph
-matches the binary's reference fixture; it is null for divergent extractions.
+The `repaired_alternative` field is reserved for a proved admissible alternative
+and is null for all current targets. When the input matches the Codex reference
+fixture, `repair_evidence` cites two results about its modeled 17-node repair.
+The repair passes monotonicity. Its aggregate verdict remains undischarged
+because the graph exceeds the observable-determinacy node limit. Other targets
+and divergent extractions omit `repair_evidence`.
+
 The canonical verification gate compares complete evaluated Lean graph values
 with the embedded JSON inputs, including defaults, combination logic, ordered
 gates, numeric fields, and edges.

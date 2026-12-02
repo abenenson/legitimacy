@@ -248,8 +248,10 @@ failure (`codexHarness_stage1_detects_monotonicity_failure`), the spectral layer
 prices it (`codexHarnessDerived_cv_value`, `codexHarnessDerived_C_star_value`) and
 proves the capability-scaling cliff
 (`codexHarnessDerived_stage2_stackelberg_eventual_instability`), and the explicit
-adjudication repair removes it (`codexHarness_repaired_cv_value`,
-`codexHarness_stage4_threshold_removed_derives_finite_audit`); OpenClaw's license and provenance are recorded in
+adjudication repair removes it (`codexHarness_repaired_cv_value`). Monotonicity
+and nonvacuity pass on the repaired graph. Its 17 nodes exceed the exhaustive
+observable-determinacy limit, so the aggregate audit returns `undischarged`
+(`codexHarness_stage4_threshold_removed_derives_finite_audit`). OpenClaw's license and provenance are recorded in
 [`audits/fixtures/LICENSES.md`](../audits/fixtures/LICENSES.md).
 
 The graph-audit CLI has a narrower binary-first interface: it emits JSON

@@ -159,7 +159,7 @@ detection completeness.
 (`lean/Legitimacy/Behavioral/ConstitutionalAILineage.lean:803`) is a narrow deployment-side lineage bridge. For the constructed Constitutional-AI-trained audit subject, zero consistency vulnerability transports to game strategyproofness through the formal spectral/behavioral embedding. This is not a full embedding of Anthropic Constitutional AI; it is the scoped proof that the deployment policy surface can participate in the same zero-CV spectral discipline.
 
 `codexHarness_stage4_threshold_removed_derives_finite_audit`
-(`lean/Legitimacy/CaseStudies/CodexHarness.lean:675`) is the concrete harness activation endpoint. Stage-2 threshold removal gives zero CV on the derived repaired carrier, zero CV gives a zero repaired threshold signal, the zero signal derives monotonicity and nonvacuity passes, and the named per-check statuses compose to the production admissibility verdict. The supporting theorem `codexHarness_repaired_spectral_zero_derives_monotonicity_pass` remains load-bearing inside the case study, while the public spine keeps the final finite-audit derivation.
+(`lean/Legitimacy/CaseStudies/CodexHarness.lean:675`) derives the bounded verdict for the 17-node repaired graph. Stage-2 threshold removal gives zero consistency vulnerability on the repaired carrier and a zero threshold signal. The monotonicity and nonvacuity checks pass. Observable determinacy exceeds the ten-node exhaustive limit and the ordered verdict returns `undischarged`.
 
 ## Current Boundary Design Notes
 

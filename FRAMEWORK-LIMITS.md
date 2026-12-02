@@ -62,7 +62,12 @@ is a structural capability of the graph representation, not a test of the
 original policy's willingness to cooperate or a deployed agent's compliance.
 The CLI's `CORRIGIBLE: SUPPORTED (projection verdict passed)` has that limited
 meaning. The current observable-determinacy check also has an exhaustive limit
-of ten nodes; larger graphs report `SKIPPED`, which blocks protocol compilation.
+of ten nodes and 100,000 legal topological orders. A valid canonical traversal
+above either limit yields `SKIPPED`, which blocks protocol compilation. The
+Lean dispatcher uses the same limits and surfaces evaluator errors through
+its `Except` result. The total parity wrapper maps an evaluator error to
+`failed`. [Operational check](lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Evaluation.lean#L938) ·
+[Status-only wrapper](lean/Legitimacy/Extract/ObservableDeterminacyParity.lean#L27)
 
 A faithful `liftGovernanceGraphToAuditSubject` theorem that preserves all
 dispatcher semantics for arbitrary extracted graphs remains substrate-extension
@@ -175,7 +180,7 @@ claimant, appending any suffix cannot revive that claim
 (`lean/Legitimacy/Kernel/CompositionalSafety.lean:164`). The richer
 `canonicalGraphCompositionalSafetyProjection` mirrors the Rust graph projection
 at the `AuditGovernanceGraph` layer
-(`lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Evaluation.lean:566`).
+(`lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Evaluation.lean:567`).
 
 So the current hook-core compositional-safety pullback should be read as
 "extraction success implies the source-level projection used by the graph

@@ -46,6 +46,18 @@ not performed. Do not convert it to zero or an empty list and report those as
 measurements. The default is unassessed. A graph alone cannot establish that
 source dependencies are absent or that source-level LIVE readiness is satisfied.
 
+## Audit-agent verdict and repair evidence (unreleased)
+
+The binary exits 0 for nine distinct passed checks, 1 for a diagnostic
+rejection, 2 for a refusal or execution error, and 3 for an inconclusive
+audit. Refusal JSON retains its legacy `rejected` tag and includes a top-level
+`reason_code` and `message`. Completed audits report the per-check evidence
+in `diagnostics`. Old bundles may lack those rows.
+
+Read `repair_evidence` when present. The modeled 17-node Codex repair proves
+monotonicity and leaves observable determinacy undischarged. Its
+`repaired_alternative` is now null, including on matched fixtures.
+
 ## JSON consumers
 
 | Surface | Migration |

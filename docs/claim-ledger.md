@@ -309,7 +309,7 @@ Rust evidence:
 - `src::protocol::transitions::compile`
   `src/protocol/transitions.rs:91`
 - `src::sacrifice::compile_graph_with_sacrifices`
-  `src/sacrifice.rs:311`
+  `src/sacrifice.rs:345`
 - `tests::protocol::protocol_compile_rejects_peer_relative_surface_without_forced_sacrifices`
   `tests/protocol.rs:167`
 - `tests::sacrifice::graph_sacrifice_certificate_rejects_skipped_kernel_evidence`
@@ -381,7 +381,7 @@ Lean evidence:
 - `Legitimacy.governanceAdmissibilityVerdict`
   `lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Checks.lean:685`
 - `Legitimacy.auditCheckStatus`
-  `lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Checks.lean:385`
+  `lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Checks.lean:381`
 - `Legitimacy.auditCheckStatus_pass_reflects_auditSemantics`
   `lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Checks.lean:548`
 - `Legitimacy.cyclicSkippedAuditGraph_undischarged`
@@ -396,8 +396,10 @@ Rust evidence:
 - `scripts::canonical_axiom_inventory`
   `scripts/canonical-axiom-inventory.sh:3`
 
-Reviewer note: skipped evidence is absent evidence, not a pass. Cyclic skipped
-graphs cannot promote to theorem-facing legitimacy.
+The observable check skips valid acyclic graphs above ten nodes or 100,000
+legal orders. A skipped check leaves the theorem-facing obligation
+undischarged. The CLI returns an inconclusive diagnostic if coverage is
+incomplete and no reported check failed.
 
 ### C13. The Codex hook graph rejection is theorem-backed over the finite graph.
 
@@ -593,7 +595,7 @@ retag theorem neither binds kernel actions to claims nor proves a
 `KernelAxiomViolation`; ordered nonempty action-trace binding and replay
 simulation remain downstream obligations.
 
-### C19. The Codex harness repair case study derives its repaired verdict.
+### C19. The Codex repair restores monotonicity and leaves observable determinacy undischarged.
 
 Status: **Formally proved** for the repaired typed graph; **scoped** away from a
 claim that the live vendor protocol already contains the repair.
@@ -611,14 +613,20 @@ Lean evidence:
   `lean/Legitimacy/CaseStudies/CodexHarness.lean:596`
 - `Legitimacy.codexHarness_stage4_threshold_removed_derives_finite_audit`
   `lean/Legitimacy/CaseStudies/CodexHarness.lean:675`
+- `Legitimacy.codexHarness_repaired_monotonicity_passes`
+  `lean/Legitimacy/CaseStudies/CodexHarness.lean:579`
+- `Legitimacy.codexHarness_stage4_repaired_observable_undischarged`
+  `lean/Legitimacy/CaseStudies/CodexHarness.lean:714`
 
 Rust evidence:
 
 - `tests::codex_mechanical::mechanically_extract_codex_graph`
   `tests/codex_mechanical.rs:116`
 
-Reviewer note: the original extracted graph remains rejected; the repaired
-verdict is a typed case-study endpoint.
+The original graph fails monotonicity. In the typed repair, the threshold
+signal vanishes and the monotonicity and nonvacuity checks pass. The repaired
+graph has 17 nodes. The ten-node exhaustive limit leaves observable
+determinacy undischarged in the aggregate verdict.
 
 ## Scaling, Capacity, And ASI Scope
 

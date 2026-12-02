@@ -965,10 +965,10 @@ and eight edges to seventeen nodes and sixteen edges: the original eight hook
 edges remain, and eight former terminal callback nodes feed the explicit
 adjudication suffix.
 
-#### 4. Load-bearing repaired admissibility theorem
+#### 4. Repaired checks and the first undischarged obligation
 
-The final Lean stage proves the verdict flip on the repaired typed graph through
-an explicit spectral-to-audit chain. The theorem
+The final Lean stage proves which checks the repair discharges and where
+the ordered audit stops. The theorem
 `codexHarness_repaired_spectral_zero_derives_monotonicity_pass` consumes the
 coordinatewise zero repaired spectral signal, exposes the concrete
 monotonicity-core evaluator, and then unfolds the production
@@ -976,21 +976,21 @@ monotonicity-core evaluator, and then unfolds the production
 parallel theorem `codexHarness_repaired_spectral_zero_derives_nonvacuity_pass`
 uses the same zero signal through the nonvacuity core.
 
-The main bridge theorem is
-`codexHarness_stage4_threshold_removed_derives_finite_audit`. Its proof uses
-Stage 2 threshold removal to obtain zero repaired CV, converts zero CV to
-coordinatewise zero signal on the concrete Codex spectral projection, derives
-monotonicity and nonvacuity passes from that signal, and composes the named
-per-check statuses through `firstFailedAuditCheck?` and
-`governanceAdmissibilityVerdict`. The older `packaged_with` theorem names remain
-as compatibility aliases, but they now delegate to the load-bearing derivations.
+The main bridge theorem,
+`codexHarness_stage4_threshold_removed_derives_finite_audit`, uses Stage 2
+threshold removal to obtain zero repaired CV and then coordinatewise zero
+signal on the concrete Codex spectral projection. The resulting monotonicity
+pass allows the ordered audit to reach observable determinacy. The repaired
+graph has seventeen nodes, above the exhaustive evaluator’s ten-node limit.
+It skips that check, so the aggregate verdict is
+`AuditVerdict.undischarged AuditCheck.observableDeterminacy`.
+`codexHarness_stage4_repaired_observable_undischarged` proves this verdict
+for the concrete repair. The separate nonvacuity theorem still proves its
+individual pass even though that check comes later in the audit order.
 
-This is the intended case-study endpoint: fixture, detection, threshold, repair,
-and repaired verdict are all named Lean declarations. The repaired verdict is
-not assumed and is not discharged by bundling unrelated witnesses. It is derived
-through the repaired typed graph's finite audit evaluators, while the original
-extracted Codex graph remains untouched and still has the Stage 1 monotonicity
-rejection.
+The original sixteen-node fixture remains a monotonicity rejection (`codexHooksGovernanceAdmissibilityRejectsMonotonicity`).
+The adjudication repair removes that rejection and the modeled finite spectral cliff. Certifying the repaired graph’s traversal-order invariance requires
+further evidence.
 
 ## 7. Self-Modification Boundary and Lifecycle
 

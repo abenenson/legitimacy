@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+The audit agent now reports an inconclusive result when required diagnostic
+evidence is missing, duplicated or skipped and no check failed. The modeled
+Codex repair passes monotonicity and exceeds the observable-determinacy
+search budget. The direct binary exits 2 on errors and refusals and 3 on
+inconclusive audits. The migration guide documents how to read previous and
+current bundles. [Migration guide](docs/migration-v1.1.md)
+
 ## 1.1.1 (2026-09-11) — executed composition, useful repair and explicit evidence
 
 This is the v1.1 research release, using the fresh 1.1.1 identity after
