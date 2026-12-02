@@ -108,7 +108,8 @@ def claimDecompositionOfGraphDecisions
     exact (decideClaim_eq_permit_iff compiled (steps.get i)).2
       (hlocallyPermitted i)
   denied_at_end := by
-    simpa only [seqHash_appendClaim, List.nil_append] using hcomposedDenied
+    rw [seqHash_appendClaim, List.nil_append]
+    exact (composedClaimsDenied_iff compiled steps).mpr hcomposedDenied
 
 /-- An inhabited compiled claim decomposition refutes local permission
 monotonicity for the same graph-derived node and denial predicate. -/

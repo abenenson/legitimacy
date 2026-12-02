@@ -263,23 +263,20 @@ private theorem mem_wellConnectedBridgeBasinAt_of_depth3
     (δ : ℚ)
     (hDepth3 : GovGraph.rgTrajectory G sig5 δ 3 = (10, δ / 10)) :
     G ∈ wellConnectedBridgeBasinAt δ := by
-  simpa [wellConnectedBridgeBasinAt, WellConnectedBasin] using
-    hDepth3
+  exact hDepth3
 
 private theorem mem_wellConnectedBridgeBasin_of_depth3
     (G : GovGraph ℚ 5)
     (hDepth3 : GovGraph.rgTrajectory G sig5 (1 / 10) 3 = (10, (1 / 10) / 10)) :
     G ∈ wellConnectedBridgeBasin := by
-  simpa [wellConnectedBridgeBasin, wellConnectedBridgeBasinAt, WellConnectedBasin] using
-    hDepth3
+  exact hDepth3
 
 private theorem bottleneck5_not_mem_wellConnectedBridgeBasinAt
     (δ : ℚ) :
     bottleneck5 ∉ wellConnectedBridgeBasinAt δ := by
   intro hBasin
   have hWellConnected :
-      GovGraph.rgTrajectory bottleneck5 sig5 δ 3 = (10, δ / 10) := by
-    simpa [wellConnectedBridgeBasinAt, WellConnectedBasin] using hBasin
+      GovGraph.rgTrajectory bottleneck5 sig5 δ 3 = (10, δ / 10) := hBasin
   have hAsymmetric := bottleneck5_depth3_asymmetric δ
   have h10 :
       (GovGraph.rgTrajectory bottleneck5 sig5 δ 3).1 = (10 : ℚ) := by

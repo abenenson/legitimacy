@@ -6,7 +6,7 @@ TMP_LEAN="$(mktemp "${TMPDIR:-/tmp}/legitimacy-axiom-footprint.XXXXXX.lean")"
 trap 'rm -f "$TMP_LEAN"' EXIT
 
 cat >"$TMP_LEAN" <<'LEAN'
-import Legitimacy
+import Legitimacy.Impossibility.PeerRelativeClass.Escape
 import Legitimacy.Results.SpineFootprint
 
 #print axioms Legitimacy.reachable_peer_relative_decisive_stage_obstructs_diagnostics
@@ -24,7 +24,7 @@ LEAN
 
 (
   cd "$ROOT/lean"
-  lake build Legitimacy.Results.SpineFootprint >/dev/null
+  lake build Legitimacy.Impossibility.PeerRelativeClass.Escape Legitimacy.Results.SpineFootprint >/dev/null
 )
 
 raw_output="$(

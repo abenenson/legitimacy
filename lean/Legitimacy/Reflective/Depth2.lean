@@ -88,13 +88,13 @@ def depth2Step : Depth2State →o Depth2State where
 theorem depth2Step_core_fixed :
     depth2Step depth2Core = depth2Core := by
   ext i
-  fin_cases i <;> simp [depth2Step, depth2StepSet, depth2Core]
+  fin_cases i <;> simp [depth2Step, DFunLike.coe, depth2StepSet, depth2Core]
 
 /-- The marker-retaining state is a second, strictly larger fixed point. -/
 theorem depth2Step_upper_fixed :
     depth2Step depth2UpperFixedState = depth2UpperFixedState := by
   ext i
-  fin_cases i <;> simp [depth2Step, depth2StepSet, depth2UpperFixedState]
+  fin_cases i <;> simp [depth2Step, DFunLike.coe, depth2StepSet, depth2UpperFixedState]
 
 /-- The two concrete fixed points are distinct. -/
 theorem depth2Core_ne_upper_fixed :
@@ -110,7 +110,7 @@ theorem depth2Step_not_identity :
     depth2Step (∅ : Depth2State) ≠ (∅ : Depth2State) := by
   intro hstep
   have hzero : (0 : Fin 4) ∈ depth2Step (∅ : Depth2State) := by
-    simp [depth2Step, depth2StepSet]
+    simp [depth2Step, DFunLike.coe, depth2StepSet]
   have hempty : (0 : Fin 4) ∈ (∅ : Depth2State) := by
     rw [← hstep]
     exact hzero
@@ -121,10 +121,10 @@ theorem depth2Step_not_constant :
     depth2Step depth2Core ≠ depth2Step depth2UpperFixedState := by
   intro heq
   have hright : (2 : Fin 4) ∈ depth2Step depth2UpperFixedState := by
-    simp [depth2Step, depth2StepSet, depth2UpperFixedState]
+    simp [depth2Step, DFunLike.coe, depth2StepSet, depth2UpperFixedState]
   have hleft : (2 : Fin 4) ∈ depth2Step depth2Core := by
     simpa [heq] using hright
-  simp [depth2Step, depth2StepSet, depth2Core] at hleft
+  simp [depth2Step, DFunLike.coe, depth2StepSet, depth2Core] at hleft
 
 /--
 Modal audit predicate for the non-`Set.univ` depth-2 example.
@@ -177,10 +177,10 @@ theorem depth2ReflectiveSystem_stable_eq_core :
     intro b hb i hi
     fin_cases i <;> simp [depth2Core] at hi ⊢
     · have hstep : (0 : Fin 4) ∈ depth2Step b := by
-        simp [depth2Step, depth2StepSet]
+        simp [depth2Step, DFunLike.coe, depth2StepSet]
       exact hb hstep
     · have hstep : (1 : Fin 4) ∈ depth2Step b := by
-        simp [depth2Step, depth2StepSet]
+        simp [depth2Step, DFunLike.coe, depth2StepSet]
       exact hb hstep
 
 /-- The depth-2 fixed point is a proper subset of `Set.univ`. -/
@@ -294,9 +294,9 @@ theorem depth2_encodeAuditCertifiesLattice_step_compose (s : Depth2State) :
     depth2AuditStepComposedFormula s
   by_cases htwo : (2 : Fin 4) ∈ s
   · simp [depth2AuditStepComposedFormula, encodeAuditCertifiesLatticeSupport,
-      depth2Step, depth2StepSet, htwo]
+      depth2Step, DFunLike.coe, depth2StepSet, htwo]
   · simp [depth2AuditStepComposedFormula, encodeAuditCertifiesLatticeSupport,
-      depth2Step, depth2StepSet, htwo]
+      depth2Step, DFunLike.coe, depth2StepSet, htwo]
 
 /-- If marker `2` is present in the source state, the source lattice audit
 formula forces the singleton audit atom for generator `2`. -/

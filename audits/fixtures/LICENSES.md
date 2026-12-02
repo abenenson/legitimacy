@@ -38,24 +38,15 @@ full upstream trees are handled by `scripts/refresh-fixtures.sh`.
 
 ## Lean Build Dependency Provenance
 
-The following public Apache-2.0 repositories are fetched by `lean/lakefile.lean`
-at pinned revisions. They are load-bearing build dependencies and are not
-vendored in-tree.
+The Lean build includes ported source from three upstream repositories under
+`lean/vendor/`. The revision identifiers below identify the upstream sources.
+Each local package includes its license texts. [Package sources and licenses](../../lean/vendor/README.md)
 
-- `channel-capacity` — SPDX: Apache-2.0
-  Source: https://github.com/abenenson/channel-capacity.git
-  Pinned revision: `fdb4d1d18dba3e408fbe1969e09a4da3da2e313e`
-  Load-bearing use: `capability_scaling_shared_cliff` and
-  `channel_capacity_bounds_C_star`.
-- `compact-spectral` — SPDX: Apache-2.0
-  Source: https://github.com/abenenson/compact-spectral.git
-  Pinned revision: `72cd62dbdd4c397d26fc0c5777d60fea2211e938`
-  Load-bearing use: paper 04 compact spectral substrate.
-- `godel-loeb` — SPDX: Apache-2.0
-  Source: https://github.com/abenenson/godel-loeb
-  Pinned revision: `60a7a1098c34dbd0ee0833dde94ef5315f22d472`
-  Load-bearing use: paper 03 reflective substrate.
-
+| Local package | Upstream source revision | License (SPDX) | Use |
+| --- | --- | --- | --- |
+| `channel-capacity` | [`fdb4d1d1`](https://github.com/abenenson/channel-capacity/tree/fdb4d1d18dba3e408fbe1969e09a4da3da2e313e) | Apache-2.0 OR MIT | `capability_scaling_shared_cliff` and `channel_capacity_bounds_C_star`. |
+| `compact-spectral` | [`72cd62db`](https://github.com/abenenson/compact-spectral/tree/72cd62dbdd4c397d26fc0c5777d60fea2211e938) | Apache-2.0 | Compact spectral operators in paper 04. |
+| `godel-loeb` | [`60a7a109`](https://github.com/abenenson/godel-loeb/tree/60a7a1098c34dbd0ee0833dde94ef5315f22d472) | Apache-2.0 OR MIT | Reflective logic in paper 03. |
 
 ## Fixture Size Exception
 

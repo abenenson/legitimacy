@@ -87,9 +87,9 @@ Lean evidence:
 - `Legitimacy.semanticKernel_implies_runtime_diagnostics_and_spectral`
   `lean/Legitimacy/Results/SemanticBridge.lean:93`
 - `Legitimacy.runtime_kernel_does_not_imply_graph_diagnostics`
-  `lean/Legitimacy/Results/SemanticBridge.lean:225`
+  `lean/Legitimacy/Results/SemanticBridge.lean:224`
 - `Legitimacy.runtime_kernel_and_diagnostics_does_not_imply_spectralWellConnected`
-  `lean/Legitimacy/Results/SemanticBridge.lean:336`
+  `lean/Legitimacy/Results/SemanticBridge.lean:334`
 
 Rust evidence:
 
@@ -358,9 +358,9 @@ Public source: `docs/repository-context.md`, "Supporting Theorems"; paper 03,
 Lean evidence:
 
 - `Legitimacy.no_universal_repair_preserves_strict_decision_preservation`
-  `lean/Legitimacy/CaseStudies/UniversalRepair.lean:976`
+  `lean/Legitimacy/CaseStudies/UniversalRepair.lean:975`
 - `Legitimacy.nonCollapsedReplacementRepair_universal_under_nontrivial_faithfulness`
-  `lean/Legitimacy/CaseStudies/UniversalRepair.lean:990`
+  `lean/Legitimacy/CaseStudies/UniversalRepair.lean:989`
 
 Rust evidence: none. This is a Lean-only repair-boundary claim.
 
@@ -550,7 +550,7 @@ Lean evidence:
   `lean/Legitimacy/Behavioral/ConstitutionalAILineage.lean:803`
 - Namespace: `Legitimacy.ConstitutionalAIBehavioralLineage`
   Declaration: `constitutionalAIWitness_substrate_verdict`
-  `lean/Legitimacy/Behavioral/ConstitutionalAIWitnesses.lean:318`
+  `lean/Legitimacy/Behavioral/ConstitutionalAIWitnesses.lean:317`
 
 Rust evidence: none.
 
@@ -606,11 +606,11 @@ Lean evidence:
 - `Legitimacy.codexHarnessDerived_stage2_threshold`
   `lean/Legitimacy/CaseStudies/CodexHarness.lean:219`
 - `Legitimacy.codexHarness_repaired_spectral_zero_derives_monotonicity_pass`
-  `lean/Legitimacy/CaseStudies/CodexHarness.lean:561`
+  `lean/Legitimacy/CaseStudies/CodexHarness.lean:556`
 - `Legitimacy.codexHarness_repaired_spectral_zero_derives_nonvacuity_pass`
-  `lean/Legitimacy/CaseStudies/CodexHarness.lean:601`
+  `lean/Legitimacy/CaseStudies/CodexHarness.lean:596`
 - `Legitimacy.codexHarness_stage4_threshold_removed_derives_finite_audit`
-  `lean/Legitimacy/CaseStudies/CodexHarness.lean:680`
+  `lean/Legitimacy/CaseStudies/CodexHarness.lean:675`
 
 Rust evidence:
 
@@ -689,13 +689,13 @@ Public source: Formal overview "Theorem Spine"; paper 04, "2. Capacity Converse"
 Lean evidence:
 
 - `Legitimacy.GovernanceChannel.channel_capacity_bounds_C_star`
-  `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:551`
+  `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:550`
 - `Legitimacy.GovGraph.governance_capacity_alignment_threshold`
-  `lean/Legitimacy/Spectral/Capacity/CapacityConverse.lean:244`
+  `lean/Legitimacy/Spectral/Capacity/CapacityConverse.lean:243`
 - `Legitimacy.GovGraph.binary_output_log_rate_converse`
-  `lean/Legitimacy/Spectral/Capacity/CapacityConverse.lean:95`
+  `lean/Legitimacy/Spectral/Capacity/CapacityConverse.lean:94`
 - `Legitimacy.GovernanceChannel.fixed_noisyThreshold_capacity_not_concrete_C_star_bridge`
-  `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:601`
+  `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:593`
 
 Rust evidence:
 
@@ -767,9 +767,9 @@ Lean evidence:
   `uniK_n_family_aligned_native_asi_signature_kernelInvariant`
   `lean/Legitimacy/Spectral/ASIBridge/FamilyAlignment.lean:536`
 - `Legitimacy.ASIBridge.uniK7_family_aligned_native_asi_signature_kernelInvariant`
-  `lean/Legitimacy/Spectral/ASIBridge/FamilyAlignment.lean:743`
+  `lean/Legitimacy/Spectral/ASIBridge/FamilyAlignment.lean:742`
 - `Legitimacy.ASIBridge.uniK9_family_aligned_native_asi_signature_kernelInvariant`
-  `lean/Legitimacy/Spectral/ASIBridge/FamilyAlignment.lean:945`
+  `lean/Legitimacy/Spectral/ASIBridge/FamilyAlignment.lean:943`
 
 Rust evidence:
 
@@ -805,7 +805,7 @@ Lean evidence:
 - `Legitimacy.GovernanceChannel.channelCapacity_asNoisyThresholdChannel_eq_log_two_sub_binEntropy`
   `lean/Legitimacy/Spectral/Channels/NoisyThresholdClosedForm.lean:172`
 - `Legitimacy.GovernanceChannel.fixed_noisyThreshold_capacity_not_concrete_C_star_bridge`
-  `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:601`
+  `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:593`
 
 Rust evidence: none beyond spectral parity in C22 and C24.
 
@@ -890,7 +890,7 @@ Triangulation", and "8. Conclusion"; paper 02, "7. What This Is Not".
 Lean evidence:
 
 - `Legitimacy.binaryDecisionPipeline_effectiveSurface_complete_three_axiom_obstruction`
-  `lean/Legitimacy/Impossibility/PeerRelativeClass/Obstructions.lean:220`
+  `lean/Legitimacy/Impossibility/PeerRelativeClass/Obstructions.lean:221`
 - `Legitimacy.reachable_peer_relative_decisive_stage_obstructs_diagnostics`
   `lean/Legitimacy/Impossibility/PeerRelativeReachable.lean:103`
 - `Legitimacy.bounded_extractor_contract_sound`
@@ -989,9 +989,9 @@ Triangulation"; paper 03, "1. Introduction" (Arrow/Young lineage).
 Lean evidence:
 
 - `Legitimacy.majorityQuorumRule_fails_arrow_triple`
-  `lean/Legitimacy/Results/MultiPrincipal.lean:695`
+  `lean/Legitimacy/Results/MultiPrincipal.lean:698`
 - `Legitimacy.multi_principal_pairwise_achievability_with_majorityQuorum_obstruction`
-  `lean/Legitimacy/Results/MultiPrincipal.lean:713`
+  `lean/Legitimacy/Results/MultiPrincipal.lean:716`
 
 Rust evidence: none. This is a Lean social-choice-template result over the
 modeled quorum rule.
@@ -1084,9 +1084,9 @@ Public source: paper 03, "5.7 RG flow and scale-local basin structure"; paper
 Lean evidence:
 
 - `Legitimacy.n5_bridge_discharges_iff_well_connected_basin`
-  `lean/Legitimacy/Results/BasinIsASIClassification.lean:440`
+  `lean/Legitimacy/Results/BasinIsASIClassification.lean:437`
 - `Legitimacy.n5_bridge_discharges_iff_well_connected_basin_parametric`
-  `lean/Legitimacy/Results/BasinIsASIClassification.lean:334`
+  `lean/Legitimacy/Results/BasinIsASIClassification.lean:331`
 
 Rust evidence: none. This is a Lean classification over the hand-named n = 5
 lattice representatives and the spectral basin predicate.

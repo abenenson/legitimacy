@@ -30,7 +30,7 @@ namespace GovernanceChannel
 variable {n : Nat}
 
 noncomputable def uniformBinaryDecisionPrior : ProbabilityMeasure BinaryDecision :=
-  ⟨((PMF.bernoulli (1 / 2 : NNReal) (by norm_num)).map
+  ⟨((bernoulliPMF (1 / 2 : NNReal) (by norm_num)).map
       (fun b => if b then BinaryDecision.Permit else BinaryDecision.Deny)).toMeasure,
     by infer_instance⟩
 
@@ -59,7 +59,7 @@ instance optionBinaryDecisionMeasurableSingletonClass :
 /-- Row PMF for a binary erasure channel with reveal probability `ρ`. -/
 noncomputable def erasureRow (ρ : NNReal) (hρ : ρ ≤ 1)
     (d : BinaryDecision) : PMF (Option BinaryDecision) :=
-  (PMF.bernoulli ρ hρ).map (fun b => if b then some d else none)
+  (bernoulliPMF ρ hρ).map (fun b => if b then some d else none)
 
 /-- Binary erasure channel: revealed decision with probability `ρ`, erasure otherwise. -/
 noncomputable def asErasureDecisionChannel (ρ : NNReal) (hρ : ρ ≤ 1) :
@@ -221,7 +221,7 @@ noncomputable def halfNatRevealProbability : NNReal :=
     le_of_lt (div_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2)))⟩
 
 lemma halfNatRevealProbability_pos : 0 < halfNatRevealProbability := by
-  exact div_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
+  exact div_pos (by norm_num : 0 < (1 / 2 : ℝ)) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
 
 lemma halfNatRevealProbability_le_one : halfNatRevealProbability ≤ 1 := by
   change (1 / 2 : ℝ) / Real.log 2 ≤ 1
@@ -231,8 +231,8 @@ lemma halfNatRevealProbability_le_one : halfNatRevealProbability ≤ 1 := by
 
 lemma halfNatRevealProbability_capacity_value :
     (halfNatRevealProbability : ℝ) * Real.log 2 = (1 / 2 : ℝ) := by
-  dsimp [halfNatRevealProbability]
-  field_simp [ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))]
+  exact div_mul_cancel₀ (1 / 2 : ℝ)
+    (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne'
 
 /-- Reveal probability giving erasure-channel capacity exactly `2 / 3` nat. -/
 noncomputable def twoThirdsNatRevealProbability : NNReal :=
@@ -240,7 +240,7 @@ noncomputable def twoThirdsNatRevealProbability : NNReal :=
     le_of_lt (div_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2)))⟩
 
 lemma twoThirdsNatRevealProbability_pos : 0 < twoThirdsNatRevealProbability := by
-  exact div_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
+  exact div_pos (by norm_num : 0 < (2 / 3 : ℝ)) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
 
 lemma twoThirdsNatRevealProbability_le_one : twoThirdsNatRevealProbability ≤ 1 := by
   change (2 / 3 : ℝ) / Real.log 2 ≤ 1
@@ -250,8 +250,8 @@ lemma twoThirdsNatRevealProbability_le_one : twoThirdsNatRevealProbability ≤ 1
 
 lemma twoThirdsNatRevealProbability_capacity_value :
     (twoThirdsNatRevealProbability : ℝ) * Real.log 2 = (2 / 3 : ℝ) := by
-  dsimp [twoThirdsNatRevealProbability]
-  field_simp [ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))]
+  exact div_mul_cancel₀ (2 / 3 : ℝ)
+    (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne'
 
 /-- Reveal probability giving erasure-channel capacity exactly `3 / 8` nat. -/
 noncomputable def threeEighthsNatRevealProbability : NNReal :=
@@ -259,7 +259,7 @@ noncomputable def threeEighthsNatRevealProbability : NNReal :=
     le_of_lt (div_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2)))⟩
 
 lemma threeEighthsNatRevealProbability_pos : 0 < threeEighthsNatRevealProbability := by
-  exact div_pos (by norm_num) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
+  exact div_pos (by norm_num : 0 < (3 / 8 : ℝ)) (Real.log_pos (by norm_num : (1 : ℝ) < 2))
 
 lemma threeEighthsNatRevealProbability_le_one : threeEighthsNatRevealProbability ≤ 1 := by
   change (3 / 8 : ℝ) / Real.log 2 ≤ 1
@@ -269,8 +269,8 @@ lemma threeEighthsNatRevealProbability_le_one : threeEighthsNatRevealProbability
 
 lemma threeEighthsNatRevealProbability_capacity_value :
     (threeEighthsNatRevealProbability : ℝ) * Real.log 2 = (3 / 8 : ℝ) := by
-  dsimp [threeEighthsNatRevealProbability]
-  field_simp [ne_of_gt (Real.log_pos (by norm_num : (1 : ℝ) < 2))]
+  exact div_mul_cancel₀ (3 / 8 : ℝ)
+    (Real.log_pos (by norm_num : (1 : ℝ) < 2)).ne'
 
 /-- Exact CV value for the half-scale uniform triangle calibration signal. -/
 lemma uniTriGraph_cv_halfSig : uniTriGraph.cv halfSig = 1 / 2 := by
@@ -368,8 +368,7 @@ theorem existsConcreteNoisyCStarCalibration_of_cv_pos_lt_log_two
     change (G.cv s : ℝ) / Real.log 2 ≤ 1
     exact (div_le_one hlog_pos).mpr hcv_lt.le
   refine ⟨⟨reveal, reveal_pos, reveal_le_one, ?_⟩, trivial⟩
-  dsimp [reveal]
-  field_simp [ne_of_gt hlog_pos]
+  exact div_mul_cancel₀ (G.cv s : ℝ) hlog_pos.ne'
 
 /-- The concrete calibrated noisy channel for a graph/signal pair. -/
 noncomputable def ConcreteNoisyCStarCalibration.channel

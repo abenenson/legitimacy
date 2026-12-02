@@ -29,7 +29,7 @@ check_theorem_line() {
 }
 
 check_theorem_line "C_star_exists" "lean/Legitimacy/Spectral/Capacity/CriticalCapability.lean" 55
-check_theorem_line "channel_capacity_bounds_C_star" "lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean" 551
+check_theorem_line "channel_capacity_bounds_C_star" "lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean" 550
 check_theorem_line "capability_scaling_shared_cliff" "lean/Legitimacy/Results/CapabilityScalingKernelSafety.lean" 639
 check_theorem_line "reachable_peer_relative_decisive_stage_obstructs_diagnostics" "lean/Legitimacy/Impossibility/PeerRelativeReachable.lean" 103
 check_theorem_line "noUndeclaredSacrificeImplication" "lean/Legitimacy/Safety/KernelSafety/BinaryDecisionPipeline.lean" 145

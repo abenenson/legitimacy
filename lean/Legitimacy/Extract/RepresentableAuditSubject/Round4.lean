@@ -78,11 +78,8 @@ theorem permitAuditWithPeerRelativeSource_core_passes :
 
 theorem permitAuditWithPeerRelativeSource_repr_eq :
     RepresentableAuditSubject.repr permitAuditWithPeerRelativeSource =
-      [weakestWithStrongerPeerNode] := by
-  simp [RepresentableAuditSubject.repr, permitAuditWithPeerRelativeSource,
-    permitAuditWithPeerRelativeSourceSubject, representedPeerSource,
-    RepresentableSource.toGovernanceGraph,
-    weakestWithStrongerPeerRepresentableNode_toGovernanceNode]
+      [weakestWithStrongerPeerNode] :=
+  representedPeer_repr_eq
 
 theorem permitAuditWithPeerRelativeSource_not_graphConsistent :
     ¬ GraphConsistencyP
@@ -304,11 +301,8 @@ noncomputable def codexHooksFaithfulRepresentableSubject :
 
 theorem codexHooksFaithfulRepresentableSubject_faithfulRepresentable :
     RepresentableAuditSubject.FaithfulRepresentable
-      codexHooksFaithfulRepresentableSubject := by
-  refine ⟨?_, rfl⟩
-  simpa [codexHooksFaithfulRepresentableSubject,
-    codexHooksFaithfulAuditSubject, codexHooksRepresentedSubject] using
-    codexHooksRepresentedSubject_representable
+      codexHooksFaithfulRepresentableSubject :=
+  ⟨codexHooksRepresentedSubject_representable, rfl⟩
 
 noncomputable def codexHooksFaithfulRepresented :
     { s : RepresentableAuditSubject //
@@ -351,12 +345,8 @@ noncomputable def faithfulPeerRepresented :
 
 theorem faithfulPeerRepresented_repr_eq :
     RepresentableAuditSubject.faithfulRepr faithfulPeerRepresented =
-      [weakestWithStrongerPeerNode] := by
-  simp [RepresentableAuditSubject.faithfulRepr,
-    RepresentableAuditSubject.repr, faithfulPeerRepresented,
-    faithfulPeerRepresentableSubject, representedPeerSource,
-    RepresentableSource.toGovernanceGraph,
-    weakestWithStrongerPeerRepresentableNode_toGovernanceNode]
+      [weakestWithStrongerPeerNode] :=
+  representedPeer_repr_eq
 
 theorem faithfulPeerRepresented_not_graphConsistent :
     ¬ GraphConsistencyP

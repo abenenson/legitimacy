@@ -27,8 +27,12 @@ open Finset Matrix BigOperators
     Laplacian eigenvalues: 0, 3, 3. Spectral gap = 3. -/
 def uniTriGraph : GovGraph ℚ 3 where
   weights := !![0, 1, 1; 1, 0, 1; 1, 1, 0]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Degree of every node in the uniform triangle is 2. -/
@@ -40,8 +44,12 @@ lemma uniTriGraph_deg (i : Fin 3) : uniTriGraph.deg i = 2 := by
     Laplacian eigenvalues: 0, 3, 5. Spectral gap = 3. -/
 def asymTriGraph : GovGraph ℚ 3 where
   weights := !![0, 1, 1; 1, 0, 2; 1, 2, 0]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Degree of the left node in the asymmetric triangle is 2. -/
@@ -83,8 +91,12 @@ lemma nearPathGraph_deg_2 : nearPathGraph.deg 2 = 51 / 50 := by
 /-- A strongly connected triangle with all edge weights equal to 10. -/
 def stronglyConnectedGraph : GovGraph ℚ 3 where
   weights := !![0, 10, 10; 10, 0, 10; 10, 10, 0]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Every node in the strongly connected graph has degree 20. -/
@@ -148,8 +160,12 @@ def uniK5 : GovGraph ℚ 5 where
     1, 1, 1, 0, 1;
     1, 1, 1, 1, 0
   ]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Experimental 5-node lattice witness: `K₅` with one heavier edge
@@ -162,8 +178,12 @@ def asymK5 : GovGraph ℚ 5 where
     1, 1, 1, 0, 1;
     1, 1, 1, 1, 0
   ]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Experimental 5-node lattice witness: a path with weak off-path leakage
@@ -244,8 +264,12 @@ def uniK7 : GovGraph ℚ 7 where
     1, 1, 1, 1, 1, 0, 1;
     1, 1, 1, 1, 1, 1, 0
   ]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Experimental 7-node lattice witness: `K₇` with one heavier edge
@@ -260,8 +284,12 @@ def asymK7 : GovGraph ℚ 7 where
     1, 1, 1, 1, 1, 0, 1;
     1, 1, 1, 1, 1, 1, 0
   ]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Experimental 7-node lattice witness: a path with weak long-range leakage

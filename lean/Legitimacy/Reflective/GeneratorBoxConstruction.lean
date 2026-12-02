@@ -38,7 +38,7 @@ def depth2GeneratorZeroState : Depth2State :=
 theorem depth2Step_generator_zero :
     depth2Step depth2GeneratorZeroState = depth2Core := by
   ext i
-  fin_cases i <;> simp [depth2Step, depth2StepSet, depth2GeneratorZeroState,
+  fin_cases i <;> simp [depth2Step, DFunLike.coe, depth2StepSet, depth2GeneratorZeroState,
     depth2Core]
 
 /-- Object-language conjunction projects to its left conjunct in `Provable`. -/
@@ -98,15 +98,8 @@ lattice formula, because the transition installs the missing core generator
 theorem depth2GeneratorZero_auditCertifies_iff_core_lattice_box :
     depth2ReflectiveSystemLattice.auditCertifies depth2GeneratorZeroState ↔
       Provable (□ₛ(depth2LatticeAuditFormulaAt depth2Core)) := by
-  constructor
-  · intro haudit
-    simpa [depth2ReflectiveSystemLattice, depth2ReflectiveAuditCertifiesLattice,
-      reflectiveBox, reflectiveBoxOf, modalAxiomaticReflectiveBox,
-      depth2LatticeAuditFormulaAt, depth2Step_generator_zero] using haudit
-  · intro hbox
-    simpa [depth2ReflectiveSystemLattice, depth2ReflectiveAuditCertifiesLattice,
-      reflectiveBox, reflectiveBoxOf, modalAxiomaticReflectiveBox,
-      depth2LatticeAuditFormulaAt, depth2Step_generator_zero] using hbox
+  change Provable (□ₛ(depth2LatticeAuditFormulaAt (depth2Step depth2GeneratorZeroState))) ↔ _
+  rw [depth2Step_generator_zero]
 
 /--
 Conditional single-generator boxed-atom construction for `{0}`.

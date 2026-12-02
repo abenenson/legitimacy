@@ -327,8 +327,7 @@ theorem exists_decoding_error_of_output_words_lt_card_message
 end CapabilityResponseBlockCode
 
 private lemma binaryDecision_card : Fintype.card BinaryDecision = 2 := by
-  -- native_decide: finite rational spectral certificate checks over concrete matrices/signals.
-  native_decide
+  decide
 
 /-- The output alphabet of `block` deterministic binary channel uses has
 `2^block` words. -/
@@ -585,15 +584,8 @@ theorem finite_capacity_implies_C_star_threshold
     0 < ChannelCapacity.channelCapacity c.kernel ∧
       (C_star G s δ : ℝ) =
         (δ : ℝ) / ChannelCapacity.channelCapacity c.kernel := by
-  have hcapR_pos : (0 : ℝ) < (cert.capacityValue : ℝ) := by
-    exact_mod_cast cert.capacity_pos
-  have hchannel_pos : 0 < ChannelCapacity.channelCapacity c.kernel := by
-    simpa [cert.channelCapacity_eq] using hcapR_pos
-  have hchannel_eq_cv : ChannelCapacity.channelCapacity c.kernel = (G.cv s : ℝ) :=
-    cert.channelCapacity_eq
-  have hchannel_eq_cv_symm : (G.cv s : ℝ) =
-      ChannelCapacity.channelCapacity c.kernel := hchannel_eq_cv.symm
-  exact ⟨hchannel_pos, by simp [C_star, hchannel_eq_cv_symm]⟩
+  rw [cert.channelCapacity_eq]
+  exact ⟨by exact_mod_cast cert.capacity_pos, by simp [C_star]⟩
 
 /-- A fixed low-noise binary channel cannot be the requested graph-derived
 capacity bridge for the concrete spectral examples: its single Shannon capacity

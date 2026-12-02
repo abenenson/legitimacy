@@ -55,7 +55,7 @@ private lemma graphDecide_transparentPrefix_append
     graphDecide (List.append pref rest) claims k = graphDecide rest claims k := by
   induction pref generalizing claims with
   | nil =>
-      simp
+      rfl
   | cons node pref ih =>
       have hnode : TransparentNode node :=
         hpref node List.mem_cons_self
@@ -65,7 +65,8 @@ private lemma graphDecide_transparentPrefix_append
       calc
         graphDecide ((node :: pref).append rest) claims k =
             graphDecide (pref.append rest) (filterPermitted node claims) k := by
-          simp [graphDecide, hnode claims k]
+          change graphDecide (node :: pref.append rest) claims k = _
+          simp only [graphDecide, hnode claims k]
         _ = graphDecide (pref.append rest) claims k := by
           rw [filterPermitted_transparent hnode claims]
         _ = graphDecide rest claims k :=
@@ -439,10 +440,8 @@ theorem effectivePeerRelativeSurface_complete_consistency_route_obstruction_via_
         (BinaryDecisionPipeline.canonicalPipelineFor
           (P := GovernanceGraph) peerRelativeNode) := by
     intro hcons
-    have hpeer : GraphConsistencyP peerGraph := by
-      simpa [BinaryDecisionPipeline.canonicalPipelineFor, peerGraph] using hcons
     exact peerGraph_not_consistent
-      ((graphConsistency_eq_graphConsistencyP peerGraph).mpr hpeer)
+      ((graphConsistency_eq_graphConsistencyP peerGraph).mpr hcons)
   have h :
       ¬ GraphConsistencyP G :=
     binaryDecisionPipeline_effectiveSurface_complete_consistency_route_obstruction

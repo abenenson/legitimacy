@@ -822,7 +822,7 @@ def asStatefulAgentSchedule
       (show traj.asStatefulAgentSchedule.StateSpace from init) k =
       init + k := by
   induction k generalizing init with
-  | zero => simp
+  | zero => rfl
   | succ k ih =>
       change
         (show Nat from
@@ -832,6 +832,12 @@ def asStatefulAgentSchedule
         init + (k + 1)
       rw [ih init]
       simp [Nat.add_assoc]
+
+private theorem reachableUnderSchedule_from_zero
+    {n : Nat} {sys : GovernedSystem n} {D D' : LegitimacyKernelData sys}
+    (traj : KernelGovernedTrajectory sys D D') (k : Nat) :
+    reachableUnderSchedule traj.asStatefulAgentSchedule (0 : Nat) k = k :=
+  (traj.reachableUnderSchedule_asStatefulAgentSchedule 0 k).trans (Nat.zero_add k)
 
 theorem asStatefulAgentSchedule_covered
     {n : Nat} {sys : GovernedSystem n} {D D' : LegitimacyKernelData sys}
@@ -848,13 +854,8 @@ theorem asStatefulAgentSchedule_covered
             (traj.asStatefulAgentSchedule.Transition source
               (traj.asStatefulAgentSchedule.ScheduledAction idx source)) := by
   intro idx source hidx hsource
-  have hsource_eq : source = idx := by
-    have hpos :
-        reachableUnderSchedule traj.asStatefulAgentSchedule
-          (show traj.asStatefulAgentSchedule.StateSpace from (0 : Nat)) idx =
-          idx := by
-      simp
-    exact Eq.trans (Eq.symm hsource) hpos
+  have hsource_eq : source = idx :=
+    hsource.symm.trans (traj.reachableUnderSchedule_from_zero idx)
   cases hsource_eq
   rcases traj.step_invariant_or_sacrificeAt hidx with hinv | hsac
   · exact Or.inl ⟨hidx, hinv⟩
@@ -891,21 +892,13 @@ theorem kernelGovernedTrajectory_safety_from_stateful_agent_schedule
       hkernel h_traj.length
       (KernelGovernedTrajectory.asStatefulAgentSchedule_covered h_traj)
       h_traj.length
-      (by
-        simp [sched, init])
+      (h_traj.reachableUnderSchedule_from_zero h_traj.length)
   rcases hsafety with hfinal | ⟨idx, _hidx, ⟨cert⟩⟩
   · exact Or.inl (by
       simpa [scheduleInvariant, KernelGovernedTrajectory.datumAt_length h_traj]
         using hfinal)
-  · have hsource : cert.source = idx := by
-      have hpos : reachableUnderSchedule sched init idx = idx := by
-        change
-          reachableUnderSchedule h_traj.asStatefulAgentSchedule
-            (show h_traj.asStatefulAgentSchedule.StateSpace from (0 : Nat))
-            idx =
-          idx
-        simp
-      exact Eq.trans (Eq.symm cert.source_reachable) hpos
+  · have hsource : cert.source = idx :=
+      cert.source_reachable.symm.trans (h_traj.reachableUnderSchedule_from_zero idx)
     have hsac :
         KernelGovernedTrajectory.HasSacrificeStepAt h_traj idx := by
       simpa [sched, KernelGovernedTrajectory.asStatefulAgentSchedule,

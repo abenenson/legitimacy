@@ -65,7 +65,10 @@ inductive AuditCheck where
   | corrigibility
   | compositionalSafety
   | nonvacuous
-  deriving Repr, DecidableEq, Fintype
+  deriving Repr, DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for AuditCheck
 
 /-- The Lean-side verdict for the graph-audit subsystem. -/
 inductive AuditVerdict where
@@ -196,7 +199,7 @@ lemma toyCompilerAuditGraph_certifiability_support :
     GraphCertifiabilitySupport toyCompilerAuditGraph := by
   refine ⟨?_, [toyCompilerAuditWitnessClaim],
     toyCompilerAuditWitnessClaim.id, ?_, toyCompilerAuditGraph_decides_permit⟩
-  · simp [toyCompilerAuditGraph, auditCheckOrder]
+  · exact List.cons_ne_nil _ _
   · exact ⟨toyCompilerAuditWitnessClaim, by simp, rfl⟩
 
 /-- The toy audit graph satisfies the graph-side deny-bottom composition
@@ -204,7 +207,7 @@ projection used by `auditCheckHolds`. -/
 lemma toyCompilerAuditGraph_compositional_safety_support :
     GraphCompositionalSafetySupport toyCompilerAuditGraph := by
   refine ⟨?_, ?_⟩
-  · simp [toyCompilerAuditGraph, auditCheckOrder]
+  · exact List.cons_ne_nil _ _
   · intro H claims k hdeny
     exact graphDecide_append_of_deny toyCompilerAuditGraph H claims k hdeny
 
@@ -292,8 +295,7 @@ lemma toyCompilerAuditTrace_notDeadlock : ¬ Deadlock toyCompilerAuditTrace := b
 /-- A concrete NON-VACUOUS witness for the toy audit encoding. -/
 def toyCompilerAuditNonVacuousWitness :
     NonVacuousWitness toyCompilerAuditGraph toyCompilerAuditTrace where
-  wellFormed := by
-    simp [WellFormed, toyCompilerAuditGraph, auditCheckOrder]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [toyCompilerAuditWitnessClaim]
   governed_nonempty := by
     simp
@@ -364,16 +366,14 @@ noncomputable def toyCompilerAuditKernel : LegitimacyKernel toyCompilerAuditSyst
 /-- The toy audit encoding is self-certifiable via replay certificates
 for its own graph decisions. -/
 theorem toy_compiler_audit_encoding_self_check_certifiable :
-    SatisfiesAxiom toyCompilerAuditKernel KernelAxiom.certifiable := by
-  simpa using
-    (graphReplayCertification_certifiable toyCompilerAuditSystem.graph)
+    SatisfiesAxiom toyCompilerAuditKernel KernelAxiom.certifiable :=
+  graphReplayCertification_certifiable toyCompilerAuditSystem.graph
 
 /-- The toy audit encoding is governance-observable through the identity
 observation on its supervisory state. -/
 theorem toy_compiler_audit_encoding_self_check_observable :
-    SatisfiesAxiom toyCompilerAuditKernel KernelAxiom.observable := by
-  simpa using
-    (state_id_observable toyCompilerAuditSystem)
+    SatisfiesAxiom toyCompilerAuditKernel KernelAxiom.observable :=
+  state_id_observable toyCompilerAuditSystem
 
 /-- The toy audit encoding is corrigible because the inert
 self-modification space preserves the full supervisory algebra on the audit
@@ -452,7 +452,7 @@ theorem toyCompilerAuditGraph_protocol_nonvacuous :
     toyCompilerAuditTrace_bounded, by simp, ?_, toyCompilerAuditTrace_permitEligible,
     toyCompilerAuditTrace_notRefusal, toyCompilerAuditTrace_notPermanentEscalation,
     toyCompilerAuditTrace_notDeadlock⟩
-  · simp [toyCompilerAuditGraph, auditCheckOrder]
+  · exact List.cons_ne_nil _ _
   · intro c hc
     simpa using hc
 

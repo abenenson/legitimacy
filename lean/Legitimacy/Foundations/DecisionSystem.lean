@@ -107,7 +107,7 @@ private lemma governanceGraph_transparentPrefix_append
     graphDecide (List.append pref rest) claims k = graphDecide rest claims k := by
   induction pref generalizing claims with
   | nil =>
-      simp
+      rfl
   | cons node pref ih =>
       have hnode :
           ∀ (claims : List ClaimQ) (k : ClaimantId),
@@ -122,7 +122,8 @@ private lemma governanceGraph_transparentPrefix_append
       calc
         graphDecide ((node :: pref).append rest) claims k =
             graphDecide (pref.append rest) (filterPermitted node claims) k := by
-          simp [graphDecide, hnode claims k]
+          change graphDecide (node :: pref.append rest) claims k = _
+          simp only [graphDecide, hnode claims k]
         _ = graphDecide (pref.append rest) claims k := by
           rw [governanceGraph_filterPermitted_transparent hnode claims]
         _ = graphDecide rest claims k :=
@@ -432,12 +433,14 @@ instance : BinaryDecisionPipeline GovernanceGraph where
     | nil =>
         exact heq claims k
     | cons node pref ih =>
+        change graphDecide (node :: pref.append tail₁) claims k =
+          graphDecide (node :: pref.append tail₂) claims k
         cases hnode : node claims k
         · have h := ih (filterPermitted node claims)
           change graphDecide (List.append pref tail₁) (filterPermitted node claims) k =
             graphDecide (List.append pref tail₂) (filterPermitted node claims) k at h
-          simpa [DecisionSystem.decide, graphDecide, hnode] using h
-        · simp [DecisionSystem.decide, graphDecide, hnode]
+          simpa only [graphDecide, hnode] using h
+        · simp only [graphDecide, hnode]
 
 instance : BinaryDecisionPipeline BinaryDecisionTree where
   toDecisionSystem := inferInstance

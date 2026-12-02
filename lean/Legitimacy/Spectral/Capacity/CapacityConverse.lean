@@ -83,8 +83,7 @@ private lemma one_lt_card_of_positive_log_rate
   have hle : M ≤ 1 := Nat.le_of_not_gt hnot
   interval_cases M
   · simp at hlog_nat_pos
-  · have hlog1 : Nat.log2 1 = 0 := by
-      native_decide
+  · have hlog1 : Nat.log2 1 = 0 := rfl
     omega
 
 /-- Pure binary-output zero-error converse. Any deterministic binary-output
@@ -108,7 +107,7 @@ theorem binary_output_log_rate_converse
   have houtput :
       Fintype.card (Fin block → BinaryDecision) <
         Fintype.card code.Message := by
-    simpa [capabilityResponse_output_word_card] using hcard
+    simpa only [capabilityResponse_output_word_card] using hcard
   exact CapabilityResponseBlockCode.not_zeroError_of_output_words_lt_card_message
     code houtput
 
@@ -205,7 +204,7 @@ theorem governance_capacity_alignment_log_rate_converse
   have htoo_many :
       Fintype.card (Fin block → BinaryDecision) <
         Fintype.card (protocol.Message block) := by
-    simpa [capabilityResponse_output_word_card] using hcard
+    simpa only [capabilityResponse_output_word_card] using hcard
   by_contra hnone
   have hall : ∀ message : protocol.Message block,
       protocol.deploy_zero_error_at_capability block message = true := by

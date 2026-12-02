@@ -236,7 +236,6 @@ theorem threePrinciplePermissivePolicy3_not_respects :
   norm_num [threePrinciplePermissivePolicy3, threePrincipleClaimClass3,
     threePrincipleConstitution3, threePrincipleResolved3,
     safetyPrinciple3] at hzero
-  cases hzero
 
 /-- A policy that respects the three-principle resolution receives the
 admissible substrate verdict under the concrete positive-procedure certificate.
@@ -331,7 +330,6 @@ theorem constitutionalAIWitness_substrate_verdict :
     rw [hharm] at hpermit
     norm_num [constitutionalAIWitnessCapacityLineage,
       constitutionalAIWitnessLineage, constitutionalAIWitnessPolicy] at hpermit
-    cases hpermit
   have hnot_over :
       ¬ (PositiveProcedureExamples.concreteHalfNoisyCertificateAtOneTenth.kind =
           PreservedDiagnostic.monotonicity ∧
@@ -721,7 +719,6 @@ theorem constitutionalAIWitness5_substrate_verdict :
     rw [hharm] at hpermit
     norm_num [constitutionalAICapacityWitnessLineage,
       constitutionalAIWitnessLineage5, constitutionalAIWitnessPolicy5] at hpermit
-    cases hpermit
   have hnot_over :
       ¬ (constitutionalAIWitnessPositiveProcedureCertificate5_boundary.kind =
           PreservedDiagnostic.monotonicity ∧

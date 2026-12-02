@@ -137,8 +137,7 @@ lemma extractRegistrationNodes_length
           | ok nodes =>
               simp [hnode, hrest] at h
               cases h
-              have hlen := extractRegistrationNodes_length source hrest
-              simp [hlen]
+              exact congrArg Nat.succ (extractRegistrationNodes_length source hrest)
 
 lemma extractRustHookCore_length
     (source : Program) (graph : GovernanceGraph)
@@ -285,27 +284,19 @@ theorem rust_hook_kernel_check_reflects_source_protocol_satisfaction
   · exact
       (GraphConsistencyP_congr
         (DecisionSystem.Equivalent.symm hequiv)).mp
-        (by
-          simpa [graphConsistency_eq_graphConsistencyP]
-            using hgraph)
+        ((graphConsistency_eq_graphConsistencyP graph).mp hgraph)
   · exact
       (GraphSolidarityP_congr
         (DecisionSystem.Equivalent.symm hequiv)).mp
-        (by
-          simpa [graphSolidarity_eq_graphSolidarityP]
-            using hgraph)
+        ((graphSolidarity_eq_graphSolidarityP graph).mp hgraph)
   · exact
       (GraphMonotonicityP_congr
         (DecisionSystem.Equivalent.symm hequiv)).mp
-        (by
-          simpa [graphMonotonicity_eq_graphMonotonicityP]
-            using hgraph)
+        ((graphMonotonicity_eq_graphMonotonicityP graph).mp hgraph)
   · exact
       (GraphStrategyproofnessP_congr
         (DecisionSystem.Equivalent.symm hequiv)).mp
-        (by
-          simpa [graphStrategyproofness_eq_graphStrategyproofnessP]
-            using hgraph)
+        ((graphStrategyproofness_eq_graphStrategyproofnessP graph).mp hgraph)
 
 theorem rust_hook_audit_holds_certifiability_reflects_source
     (source : Program) (graph : GovernanceGraph)

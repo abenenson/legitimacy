@@ -192,7 +192,7 @@ theorem tinyUniformTri_spectralGap_eq :
     intro i
     simpa using tinyUniformTri_eigenvalue0_zero_or_gap i
   have hsum : ∑ i : Fin 3, hA.eigenvalues₀ i = 3 / 5000 := by
-    simpa using tinyUniformTri_sum_eigenvalues0
+    exact tinyUniformTri_sum_eigenvalues0
   have hnonneg : ∀ i : Fin 3, 0 ≤ hA.eigenvalues₀ i := by
     intro i
     exact GovGraph.eigenvalues_nonneg tinyUniformTri i
@@ -207,8 +207,10 @@ theorem tinyUniformTri_spectralGap_eq :
     have h0_le_gap : hA.eigenvalues₀ (0 : Fin 3) ≤ 3 / 10000 := by
       rcases hvals (0 : Fin 3) with h0 | h0 <;> linarith
     have hsum_le : ∑ i : Fin 3, hA.eigenvalues₀ i ≤ 3 / 10000 := by
-      simp [Fin.sum_univ_succ, hgap0, hlast0]
-      exact h0_le_gap
+      calc
+        _ = hA.eigenvalues₀ (0 : Fin 3) + hA.eigenvalues₀ (1 : Fin 3) +
+            hA.eigenvalues₀ (2 : Fin 3) := Fin.sum_univ_three (fun i : Fin 3 => hA.eigenvalues₀ i)
+        _ ≤ _ := by simpa only [hgap0, hlast0, add_zero] using h0_le_gap
     rw [hsum] at hsum_le
     norm_num at hsum_le
   · exact hgap

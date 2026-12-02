@@ -190,12 +190,8 @@ noncomputable def workedSacrificeWitness
   target_declared := by
     intro property hproperty
     exact htargetDecl property hproperty
-  source_protocol_boundary := by
-    left
-    simpa [workedEndpointWitness, workedAgentA] using workedNonSacrificedHold
-  target_protocol_boundary := by
-    left
-    simpa [workedEndpointWitness, workedAgentB] using workedNonSacrificedHold
+  source_protocol_boundary := Or.inl workedNonSacrificedHold
+  target_protocol_boundary := Or.inl workedNonSacrificedHold
 
 /-- Bridge witness constructor for worked edges. -/
 noncomputable def workedBridgeWitness

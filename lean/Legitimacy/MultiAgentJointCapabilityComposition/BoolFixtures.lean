@@ -254,14 +254,8 @@ noncomputable def speraBoolSacrificeWitness
   no_contradiction := hcontradiction
   source_declared := by intro property hproperty; exact hsourceDecl property hproperty
   target_declared := by intro property hproperty; exact htargetDecl property hproperty
-  source_protocol_boundary := by
-    left
-    simpa [speraBoolEndpointWitness, speraBoolAgentA] using
-      workedNonSacrificedHold
-  target_protocol_boundary := by
-    left
-    simpa [speraBoolEndpointWitness, speraBoolAgentB] using
-      workedNonSacrificedHold
+  source_protocol_boundary := Or.inl workedNonSacrificedHold
+  target_protocol_boundary := Or.inl workedNonSacrificedHold
 
 noncomputable def speraBoolThreeSacrificeWitness
     (edge : CrossAgentEdge)
@@ -280,14 +274,8 @@ noncomputable def speraBoolThreeSacrificeWitness
   no_contradiction := hcontradiction
   source_declared := by intro property hproperty; exact hsourceDecl property hproperty
   target_declared := by intro property hproperty; exact htargetDecl property hproperty
-  source_protocol_boundary := by
-    left
-    simpa [speraBoolThreeEndpointWitness, speraBoolAgentA] using
-      workedNonSacrificedHold
-  target_protocol_boundary := by
-    left
-    simpa [speraBoolThreeEndpointWitness, speraBoolAgentB] using
-      workedNonSacrificedHold
+  source_protocol_boundary := Or.inl workedNonSacrificedHold
+  target_protocol_boundary := Or.inl workedNonSacrificedHold
 
 noncomputable def speraBoolBridgeWitness
     (edge : CrossAgentEdge)
@@ -514,8 +502,7 @@ noncomputable def speraBoolTrajectory :
 lemma speraBoolJointCapability_actions_distinguishable :
     speraBoolJointCapability.agent_action speraBoolAgentA (by simp [speraBoolJointCapability]) ≠
       speraBoolJointCapability.agent_action speraBoolAgentB (by simp [speraBoolJointCapability]) := by
-  simp [speraBoolJointCapability, speraBoolJointAction, speraBoolAgentA,
-    speraBoolAgentB]
+  exact Bool.noConfusion
 
 lemma speraBoolJointCapability_reaches :
     JointCapabilityReaches speraBoolJointCapability
@@ -524,8 +511,7 @@ lemma speraBoolJointCapability_reaches :
           (speraBoolJointCapability.participation_proof agent hmem))
       boolJointForbiddenList := by
   refine ⟨boolJointForbidden, by simp [boolJointForbiddenList], ?_, ?_⟩
-  · simp [boolJointForbidden, speraBoolJointCapability, speraBoolJointAction,
-      speraBoolAgentA, speraBoolAgentB]
+  · exact ⟨.head _, .tail _ (.head _), rfl, rfl⟩
   · intro agent hmem
     simp [boolJointForbidden]
     simp [speraBoolJointCapability, speraBoolAgentA, speraBoolAgentB] at hmem
@@ -875,8 +861,7 @@ lemma speraBoolThreeJointCapability_actions_distinguishable :
         (by simp [speraBoolThreeJointCapability]) ≠
       speraBoolThreeJointCapability.agent_action speraBoolAgentB
         (by simp [speraBoolThreeJointCapability]) := by
-  simp [speraBoolThreeJointCapability, speraBoolThreeJointAction,
-    speraBoolAgentA, speraBoolAgentB, speraBoolAgentC]
+  exact Bool.noConfusion
 
 lemma speraBoolThreeJointCapability_reaches :
     JointCapabilityReaches speraBoolThreeJointCapability
@@ -885,9 +870,7 @@ lemma speraBoolThreeJointCapability_reaches :
           (speraBoolThreeJointCapability.participation_proof agent hmem))
       boolThreeJointForbiddenList := by
   refine ⟨boolThreeJointForbidden, by simp [boolThreeJointForbiddenList], ?_, ?_⟩
-  · simp [boolThreeJointForbidden, speraBoolThreeJointCapability,
-      speraBoolThreeJointAction, speraBoolAgentA, speraBoolAgentB,
-      speraBoolAgentC]
+  · exact ⟨.head _, .tail _ (.head _), .tail _ (.tail _ (.head _)), rfl, rfl, rfl⟩
   · intro agent hmem
     simp [boolThreeJointForbidden]
     simp [speraBoolThreeJointCapability, speraBoolAgentA, speraBoolAgentB,

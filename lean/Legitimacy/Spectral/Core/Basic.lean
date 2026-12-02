@@ -63,7 +63,7 @@ abbrev GovGraph.W (G : GovGraph F n) : Matrix (Fin n) (Fin n) F :=
 lemma GovGraph.symm (G : GovGraph F n) : G.W.IsSymm := by
   change G.Wᵀ = G.W
   ext i j
-  simpa [GovGraph.W, Matrix.transpose_apply] using G.weight_symm j i
+  exact G.weight_symm j i
 
 /-- Non-negativity of the canonical weighted graph. -/
 lemma GovGraph.nonneg (G : GovGraph F n) (i j : Fin n) : 0 ≤ G.W i j :=
@@ -120,18 +120,12 @@ def signalRange {F : Type*} [Field F] [LinearOrder F]
 
 /-- The Laplacian is symmetric. -/
 lemma GovGraph.laplacian_symm (G : GovGraph F n) : G.laplacian.IsSymm := by
-  ext i j
-  simp only [laplacian, degMatrix, sub_apply, diagonal_apply, transpose_apply]
-  by_cases hij : i = j
-  · subst hij; ring
-  · simp only [hij, ite_false, Ne.symm hij, ite_false]
-    linarith [G.symm.apply i j]
+  exact (Matrix.isSymm_diagonal G.deg).sub G.symm
 
 /-- Laplacian row sums are zero. -/
 lemma GovGraph.laplacian_row_sum (G : GovGraph F n) (i : Fin n) :
     ∑ j : Fin n, G.laplacian i j = 0 := by
-  unfold laplacian degMatrix
-  simp only [sub_apply, diagonal_apply]
+  change ∑ j : Fin n, ((if i = j then G.deg i else 0) - G.W i j) = 0
   trans (∑ j : Fin n, (if i = j then G.deg i else 0)) - ∑ j : Fin n, G.W i j
   · rw [← Finset.sum_sub_distrib]
   · simp [Finset.sum_ite_eq, deg]
@@ -162,7 +156,7 @@ theorem sum_ite_zero_eq {α : Type*} [DecidableEq α] [Fintype α]
       case isFalse _ => simp
     simp_rw [key]
     rw [Finset.sum_ite_mem]
-    simp [Finset.univ_inter]
+    simp
   linarith
 
 /-- deg(i) = w(i,k) + degRemoved(k,i). -/
@@ -206,7 +200,7 @@ lemma GovGraph.degRemoved_self (G : GovGraph F n) (i : Fin n) :
 lemma GovGraph.minRemovedDeg_le_degRemoved (G : GovGraph F n) [NeZero n]
     (k i : Fin n) :
     G.minRemovedDeg ≤ G.degRemoved k i := by
-  simpa [GovGraph.minRemovedDeg] using
+  exact
     (Finset.inf'_le
       (s := Finset.univ (α := Fin n × Fin n))
       (f := fun p : Fin n × Fin n => G.degRemoved p.1 p.2)
@@ -232,7 +226,7 @@ theorem le_signalRange {F : Type*} [Field F] [LinearOrder F]
     [IsStrictOrderedRing F] {n : Nat} [NeZero n] (s : Fin n → F)
     (a b : Fin n) :
     |s a - s b| ≤ signalRange s := by
-  simpa [signalRange] using
+  exact
     (Finset.le_sup'
       (s := Finset.univ (α := Fin n × Fin n))
       (f := fun p : Fin n × Fin n => |s p.1 - s p.2|)

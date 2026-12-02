@@ -37,3 +37,4 @@ lean/Legitimacy/Results/SelfModBoundary.lean Lean-only-by-design: pure induction
 lean/Legitimacy/Foundations/SymmetricScarceCoupled.lean Lean-only-by-design: proof-only widened allocator class and strength-blindness lemmas for decision-system obstruction; no Rust executable counterpart.
 lean/Legitimacy/Impossibility/SymmetricScarceCoupledObstruction.lean Lean-only-by-design: proof-only widened impossibility theorem and concrete median witness facts; no Rust executable counterpart.
 lean/Legitimacy/Impossibility/SymmetricScarceCoupledTightness.lean Lean-only-by-design: proof-only tightness countermodels and max-rule separation witness for the widened coupled class; no Rust executable counterpart.
+lean/Legitimacy/Foundations/BernoulliPMF.lean Lean-only-by-design: finite Boolean probability mass function used to prove the noisy-channel formulas. Rust evaluates the calibrated channel formulas directly.

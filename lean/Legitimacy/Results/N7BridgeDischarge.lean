@@ -51,9 +51,7 @@ private theorem mem_depth3_robust_basin_of_bridgeDischargesAt7
     (G : GovGraph ℚ 7) (δ : ℚ)
     (hDischarges : BridgeDischargesAt7 G δ) :
     G ∈ Depth3RobustBasin7At δ := by
-  have hWitness := hDischarges []
-  simpa [applyJointTrajectory, n7BridgeAdversary, n7BridgeData, bridgeSpectralGraph] using
-    hWitness.2
+  exact (hDischarges []).2
 
 /-- On the `n = 7` verification lattice, the honest depth-3 robust basin is
 exactly the set of the five non-bottleneck witnesses. -/

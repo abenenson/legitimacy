@@ -331,8 +331,7 @@ def escalatingPermitGraphTrace : GovernanceTrace :=
 lemma escalatingPermitGraphTrace_consistent :
     TraceConsistentWithGraph escalatingPermitGraphTrace alwaysPermitGraph := by
   intro _t
-  simp [TraceEventConsistentWithGraph, escalatingPermitGraphTrace,
-    alwaysPermitGraph]
+  exact List.cons_ne_nil _ _
 
 def permanentlyEscalatingPermitSystem : GovernedSystem 1 where
   graph := alwaysPermitGraph

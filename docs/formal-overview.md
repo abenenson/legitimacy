@@ -147,7 +147,7 @@ broader obstruction lattice that builds clean in the same tree. Adding a third
 `lean/Legitimacy/Results/Composition.lean:536`), and a concrete
 majority-quorum rule in the multi-principal model fails the Arrow triple
 (`majorityQuorumRule_fails_arrow_triple`,
-`lean/Legitimacy/Results/MultiPrincipal.lean:695`); both also appear in the
+`lean/Legitimacy/Results/MultiPrincipal.lean:698`); both also appear in the
 theorem spine below. The graph-diagnostic axioms' independence and tightness
 lattice are paper-grade nuance covered in paper 03 / [`docs/claim-ledger.md`](../docs/claim-ledger.md).
 
@@ -208,7 +208,7 @@ nats). These results stand on their own connected carriers, deliberately separat
 | Spectral phase | Spine theorem | One-line role | Lean path |
 | --- | --- | --- | --- |
 | Capability threshold (standalone) | `C_star_exists` | Positive spectral vulnerability yields a sharp reciprocal critical threshold. | `lean/Legitimacy/Spectral/Capacity/CriticalCapability.lean:55` |
-| Channel calibration (standalone) | `GovernanceChannel.channel_capacity_bounds_C_star` | A rational-budget calibration certificate bounds the same C*. | `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:551` |
+| Channel calibration (standalone) | `GovernanceChannel.channel_capacity_bounds_C_star` | A rational-budget calibration certificate bounds the same C*. | `lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:550` |
 | Shared scaling cliff (composition) | `capability_scaling_shared_cliff` | Not orthogonal: this is the composition that ties the peer-diagnostic obstruction (the peer-diagnostic obstruction is the first field of its result type) together with positive CV, C* threshold, channel bounds, reachability, and activation-gate fields over one shared substrate; inhabited by `exampleCapabilityScalingSubstrate`. | `lean/Legitimacy/Results/CapabilityScalingKernelSafety.lean:639` |
 
 The first two rows are the standalone contribution; they do not derive the
@@ -286,9 +286,9 @@ does not redistribute proprietary Claude Code handler implementation.
 The formal guarantees govern the extracted `GovernanceGraph` model. Source-to-
 graph extraction is part of the trusted base and is guarded by byte-stable
 fixtures, parity tests, provenance records, committed graph snapshots, and
-binding regressions. The many `native_decide` fixture/verdict proofs also add
-Lean's compiled evaluator and `Lean.ofReduceBool` to the trust base; this is
-weaker than kernel reduction alone and is tracked by `scripts/verify.sh`.
+binding regressions. Fixture and verdict proofs that use `native_decide` depend
+on Lean's compiled evaluator through generated proof axioms. The representative
+footprint check groups these under the label `Lean.ofReduceBool`. [Footprint check](../scripts/check-axiom-footprint.sh)
 
 In extract mode, theorem fields are cited only when the normalized extracted
 graph hash matches the committed finite fixture for that lane. Divergent
@@ -363,7 +363,7 @@ the explicit maintenance boundary for future public-spine rows.
 | Activation gate | `noUndeclaredSacrificeImplication` | Interface implication: the complete-surface activation gate projects the deployment direction from the compatibility iff, so the kernel must declare its sacrifice. | `lean/Legitimacy/Safety/KernelSafety/BinaryDecisionPipeline.lean:145` |
 | Semantic bridge | `semanticKernel_iff_runtime_diagnostic_spectral_layers` | Compatibility unfolding: the strengthened semantic-kernel contract decomposes into runtime, diagnostic, and spectral conjuncts. | `lean/Legitimacy/Results/SemanticBridge.lean:74` |
 | Three-valued frontier | `three_valued_composition_inadmissibility` | A third (escalate) verdict does not escape the obstruction; parametric via `three_valued_escalationPolicyWitness_composition_inadmissibility`. | `lean/Legitimacy/Results/Composition.lean:536` |
-| Multi-principal frontier | `majorityQuorumRule_fails_arrow_triple` | The majority-quorum witness fails the Arrow triple; pairwise witnesses are packaged by `multi_principal_pairwise_achievability_with_majorityQuorum_obstruction`. | `lean/Legitimacy/Results/MultiPrincipal.lean:695` |
+| Multi-principal frontier | `majorityQuorumRule_fails_arrow_triple` | The majority-quorum witness fails the Arrow triple; pairwise witnesses are packaged by `multi_principal_pairwise_achievability_with_majorityQuorum_obstruction`. | `lean/Legitimacy/Results/MultiPrincipal.lean:698` |
 | Safety stack | `stateful_agent_schedule_safety` | No-silent-degradation schedule-level safety over the reachable state space. | `lean/Legitimacy/Safety/KernelSafety/StatefulScheduleSafety.lean:179` |
 | Spectral composition | `capability_scaling_shared_cliff` | Composition package that ties the peer-diagnostic obstruction together with positive CV, C* threshold, channel bounds, reachability, and activation-gate fields over one shared substrate (the peer-diagnostic obstruction is the first field of its result type); inhabited by `exampleCapabilityScalingSubstrate`. | `lean/Legitimacy/Results/CapabilityScalingKernelSafety.lean:639` |
 
@@ -455,16 +455,18 @@ Canonical policy examples use `.rule.toml` and `.graph.toml` files under
 
 ## Build Dependencies
 
-The Lean build uses Mathlib plus three public Apache-2.0 helper repositories
-fetched by Lake git URL, not vendored in this tree:
+Lake resolves mathlib and its upstream packages at the revisions recorded in the
+manifest. It builds the three domain libraries from source in this checkout.
+Their original revisions and licenses are recorded alongside their Lean 4.36
+ports. [Package manifest](../lean/lake-manifest.json) · [Sources and licenses](../lean/vendor/README.md)
 
-| Lake dependency | Repository | Pinned revision | Role |
-| --- | --- | --- | --- |
-| `channel-capacity` | `https://github.com/abenenson/channel-capacity.git` | `fdb4d1d18dba3e408fbe1969e09a4da3da2e313e` | Shannon channel-capacity primitives and information-theory lemmas, consumed by the in-tree spectral spine theorems `channel_capacity_bounds_C_star` and `capability_scaling_shared_cliff`. |
-| `compact-spectral` | `https://github.com/abenenson/compact-spectral.git` | `72cd62dbdd4c397d26fc0c5777d60fea2211e938` | Compact spectral substrate used by paper 04. |
-| `godel-loeb` | `https://github.com/abenenson/godel-loeb` | `60a7a1098c34dbd0ee0833dde94ef5315f22d472` | Reflective substrate used by paper 03. |
+| Local Lake package | Role |
+| --- | --- |
+| `channel-capacity` | Shannon channel-capacity primitives used by `channel_capacity_bounds_C_star` and `capability_scaling_shared_cliff`. |
+| `compact-spectral` | Compact spectral operators used in paper 04. |
+| `godel-loeb` | Reflective logic used in paper 03. |
 
-A cold-cache `lake build` reproduces the Lean build from those pinned commits.
+Run `lake build` from the repository root to build this revision.
 For the production self-audit verdict specifically, the reflective layer does
 not earn the verdict; it reflects the already-evaluated certificate in a
 subject-relative modal box.

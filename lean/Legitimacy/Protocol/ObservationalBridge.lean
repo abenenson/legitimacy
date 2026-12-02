@@ -124,8 +124,7 @@ def trajectoryPerturbationBound
     (a : D.actionSpace.Action)
     (trajectory : List (D.actionSpace.Action ⊕ adv.Proposal)) :
     trajectoryPerturbationBound D adv (Sum.inl a :: trajectory) =
-      trajectoryPerturbationBound D adv trajectory := by
-  simp [trajectoryPerturbationBound]
+      trajectoryPerturbationBound D adv trajectory := rfl
 
 @[simp] private lemma trajectoryPerturbationBound_cons_inr
     {n : Nat} {sys : GovernedSystem n}

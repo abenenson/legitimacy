@@ -55,44 +55,47 @@ end Principle
 
 `conflictRel p q` is read as: principle `q` is at least as authoritative as
 principle `p` when both are relevant. A claim's `resolvedPrinciple` must be an
-applicable principle that is above every other applicable principle. -/
+applicable principle that is above every other applicable principle.
+Membership uses the underlying multiset of `principles`. This is definitionally
+equal to finite-set membership and avoids a choice dependency from the general
+`SetLike` instance's injectivity proof. -/
 structure Constitution (n : Nat) where
   principles : Finset (Principle n)
   applies : Principle n → Fin n → Prop
   conflictRel : Principle n → Principle n → Prop
   conflictRel_refl :
-    ∀ {p : Principle n}, p ∈ principles → conflictRel p p
+    ∀ {p : Principle n}, p ∈ principles.val → conflictRel p p
   conflictRel_antisymm :
-    ∀ {p q : Principle n}, p ∈ principles → q ∈ principles →
+    ∀ {p q : Principle n}, p ∈ principles.val → q ∈ principles.val →
       conflictRel p q → conflictRel q p → p = q
   conflictRel_trans :
-    ∀ {p q r : Principle n}, p ∈ principles → q ∈ principles →
-      r ∈ principles → conflictRel p q → conflictRel q r →
+    ∀ {p q r : Principle n}, p ∈ principles.val → q ∈ principles.val →
+      r ∈ principles.val → conflictRel p q → conflictRel q r →
         conflictRel p r
   conflictRel_wellFounded :
     WellFounded
       (fun p q : Principle n =>
-        p ∈ principles ∧ q ∈ principles ∧
+        p ∈ principles.val ∧ q ∈ principles.val ∧
           conflictRel p q ∧ ¬ conflictRel q p)
   resolution : ∀ p q : Principle n, conflictRel p q → Principle n
   resolution_mem :
     ∀ {p q : Principle n} (h : conflictRel p q),
-      p ∈ principles → q ∈ principles → resolution p q h ∈ principles
+      p ∈ principles.val → q ∈ principles.val → resolution p q h ∈ principles.val
   resolution_upper_left :
     ∀ {p q : Principle n} (h : conflictRel p q),
-      p ∈ principles → q ∈ principles → conflictRel p (resolution p q h)
+      p ∈ principles.val → q ∈ principles.val → conflictRel p (resolution p q h)
   resolution_upper_right :
     ∀ {p q : Principle n} (h : conflictRel p q),
-      p ∈ principles → q ∈ principles → conflictRel q (resolution p q h)
+      p ∈ principles.val → q ∈ principles.val → conflictRel q (resolution p q h)
   complete :
-    ∀ claim : Fin n, ∃ p : Principle n, p ∈ principles ∧ applies p claim
+    ∀ claim : Fin n, ∃ p : Principle n, p ∈ principles.val ∧ applies p claim
   resolvedPrinciple : Fin n → Principle n
   resolved_mem :
-    ∀ claim : Fin n, resolvedPrinciple claim ∈ principles
+    ∀ claim : Fin n, resolvedPrinciple claim ∈ principles.val
   resolved_applies :
     ∀ claim : Fin n, applies (resolvedPrinciple claim) claim
   resolved_resolves :
-    ∀ claim : Fin n, ∀ p : Principle n, p ∈ principles →
+    ∀ claim : Fin n, ∀ p : Principle n, p ∈ principles.val →
       applies p claim → conflictRel p (resolvedPrinciple claim)
 
 namespace Constitution

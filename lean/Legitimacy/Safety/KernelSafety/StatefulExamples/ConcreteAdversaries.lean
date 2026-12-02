@@ -87,10 +87,15 @@ private def exampleSubcriticalSpectralGraph : GovGraph ℚ 5 where
     1, 1, 1, 0, 1;
     1, 1, 1, 1, 0
   ]
-  -- native_decide: finite concrete kernel-safety fixture equality and inequality checks.
-  weight_symm := by native_decide
-  weight_nonneg := by native_decide
-  weight_self_zero := by native_decide
+  weight_symm := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> rfl
+  weight_nonneg := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> decide +kernel
+  weight_self_zero := by
+    intro i
+    fin_cases i <;> rfl
 
 private lemma exampleSubcriticalSpectralDistance :
     spectralDistance exampleGovernanceKernelData.spectralGraph
@@ -140,8 +145,7 @@ private noncomputable def exampleSubcriticalStatefulRealization
 private lemma exampleSubcriticalStatefulRealization_mutated :
     exampleSubcriticalStatefulRealization exampleSubcriticalMutatedState =
       exampleSubcriticalSpectralGraph := by
-  simp [exampleSubcriticalStatefulRealization,
-    exampleSubcriticalMutatedState_ne]
+  exact ite_eq_right exampleSubcriticalMutatedState_ne
 
 /-- Stateful adversary whose realized proposal mutates supervisory metadata and
 produces a positive-but-subcritical spectral perturbation. Unlike the no-op
@@ -163,7 +167,7 @@ noncomputable def exampleSubcriticalMutatingStatefulAdversary :
   proposalRealization := fun _ _ => exampleSubcriticalSpectralGraph
   proposalRealizationCoherent := by
     intro _ _
-    simp [exampleSubcriticalStatefulRealization_mutated]
+    exact exampleSubcriticalStatefulRealization_mutated
   capabilityPerturbationBound := by
     intro _ S
     classical
@@ -172,9 +176,10 @@ noncomputable def exampleSubcriticalMutatingStatefulAdversary :
       simp [exampleSubcriticalStatefulRealization,
         exampleSubcriticalMutatedState_ne, perturbationBound,
         exampleSubcriticalSpectralDistance]
-    · simp [exampleSubcriticalStatefulRealization, hS,
-        exampleSubcriticalMutatedState_ne, spectralDistance_self,
-        perturbationBound]
+    · have hrealized : exampleSubcriticalStatefulRealization S =
+          exampleSubcriticalSpectralGraph := ite_eq_right hS
+      rw [hrealized, exampleSubcriticalStatefulRealization_mutated]
+      exact (spectralDistance_self _).le.trans (by norm_num [perturbationBound])
 
 def exampleSubcriticalMutatingSchedule :
     List (StatefulScheduleStep exampleGovernanceKernelData) :=

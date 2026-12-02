@@ -265,8 +265,7 @@ lemma permitTrace_notDeadlock : ¬ Deadlock permitTrace := by
 
 /-- A concrete witness that the permit graph is non-vacuous. -/
 def permitNonVacuousWitness : NonVacuousWitness permitGraph permitTrace where
-  wellFormed := by
-    simp [permitGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp
@@ -352,9 +351,7 @@ lemma exponential_graph_not_certifiable
       claimant := 6
       outcome := graphDecide graph [permitClaim] 6 }
   obtain ⟨w, hwAccepts, hwBound⟩ := hcert d rfl
-  have hw : w = 2 ^ 6 := by
-    simpa [CertificateAccepted, exponentialGraphCertification, d] using
-      hwAccepts
+  have hw : w = 2 ^ 6 := of_decide_eq_true hwAccepts
   have hle : 2 ^ 6 ≤ quadraticBound 6 := by
     simp [CertificateWithinBound, exponentialGraphCertification,
       quadraticBound, d, hw] at hwBound
@@ -538,8 +535,7 @@ lemma unsafeComposition_corrigible :
 compositional safety. -/
 def unsafeCompositionNonVacuousWitness :
     NonVacuousWitness unsafeCompositionGraph unsafeCompositionTrace where
-  wellFormed := by
-    simp [unsafeCompositionGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [unsafeBob]
   governed_nonempty := by
     simp

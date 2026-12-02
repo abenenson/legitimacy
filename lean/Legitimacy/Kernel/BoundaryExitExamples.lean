@@ -234,8 +234,7 @@ lemma boundaryExitTrace_notDeadlock : ¬ Deadlock boundaryExitTrace := by
 /-- Concrete non-vacuity witness for the two-stage handoff system. -/
 def boundaryExitNonVacuousWitness :
     NonVacuousWitness boundaryExitGraph boundaryExitTrace where
-  wellFormed := by
-    simp [boundaryExitGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp

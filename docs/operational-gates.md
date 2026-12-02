@@ -4,14 +4,7 @@ This page preserves operational verification material moved out of the root READ
 
 ## Reproducibility
 
-Clone and enter the repository:
-
-```bash
-git clone https://github.com/abenenson/legitimacy
-cd legitimacy
-```
-
-Run the canonical fast verification gate:
+From the root of the checkout you want to verify, run the canonical gate.
 
 ```bash
 ./scripts/verify.sh
@@ -21,23 +14,22 @@ Run the canonical fast verification gate:
 
 ## Build Dependencies
 
-The Lean build is reproducible from pinned public Lake dependencies. These
-repositories are fetched by git URL during `lake build`; they are not vendored
-into this repository.
+The project pins Lean 4.36.0, the matching mathlib revision and its package
+dependencies. The three domain libraries below are local Lake packages in
+`lean/vendor/`. The repository records their upstream sources, license texts
+and ported proofs. [Source provenance](../lean/vendor/README.md)
 
-| Lake dependency | Repository | License | Pinned revision | Load-bearing use |
+| Lake dependency | Repository | License | Imported upstream revision | Load-bearing use |
 | --- | --- | --- | --- | --- |
-| `channel-capacity` | `https://github.com/abenenson/channel-capacity.git` | Apache-2.0 | `fdb4d1d18dba3e408fbe1969e09a4da3da2e313e` | Spine theorems `capability_scaling_shared_cliff` and `channel_capacity_bounds_C_star`. |
+| `channel-capacity` | `https://github.com/abenenson/channel-capacity.git` | Apache-2.0 or MIT | `fdb4d1d18dba3e408fbe1969e09a4da3da2e313e` | Spine theorems `capability_scaling_shared_cliff` and `channel_capacity_bounds_C_star`. |
 | `compact-spectral` | `https://github.com/abenenson/compact-spectral.git` | Apache-2.0 | `72cd62dbdd4c397d26fc0c5777d60fea2211e938` | Paper 04 compact spectral substrate. |
-| `godel-loeb` | `https://github.com/abenenson/godel-loeb` | Apache-2.0 | `60a7a1098c34dbd0ee0833dde94ef5315f22d472` | Paper 03 reflective substrate. |
+| `godel-loeb` | `https://github.com/abenenson/godel-loeb` | Apache-2.0 or MIT | `60a7a1098c34dbd0ee0833dde94ef5315f22d472` | Paper 03 reflective substrate. |
 
 If you want to inspect each gate directly, run the component checks:
 
 ```bash
-cd lean
-lake exe cache get  # fetch prebuilt Mathlib artifacts (first build: hours -> minutes)
-lake build
-cd ..
+python3 scripts/cache-lean-imports.py
+(cd lean && lake build)
 cargo test
 cargo clippy -- -D warnings
 ```

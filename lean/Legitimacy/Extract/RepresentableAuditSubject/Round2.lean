@@ -472,10 +472,9 @@ private theorem representedPeer_consistency_check_failed_of_obstruction
               , representedPeerAuditGate1Claim
               , representedPeerAuditGate2Claim
               ]) =
-          .ok representedPeerAuditWithoutBaselineFinalDecisions := by
-      simpa [representedPeerAuditRemoveBaselineConcrete,
-        representedPeerAuditConsistencyClaimsConcrete] using
-        without_baseline_finals_concrete
+          .ok representedPeerAuditWithoutBaselineFinalDecisions :=
+      (congrArg (auditFinalDecisions representedPeerAuditSubject)
+        representedPeerAuditRemoveBaselineConcrete).trans without_baseline_finals_concrete
     unfold auditCheckConsistencyCore
     rw [representedPeerAuditConsistencyClaims_eq, original_finals_concrete]
     simp [representedPeerAuditConsistencyClaimsConcrete,
@@ -756,9 +755,9 @@ private def codexHooksProjectedGovernanceGraph : GovernanceGraph :=
 theorem codexHooks_repr_eq_projected :
     RepresentableAuditSubject.repr codexHooksRepresented =
       codexHooksProjectedGovernanceGraph := by
-  simp [RepresentableAuditSubject.repr, codexHooksRepresented,
-    codexHooksRepresentedSubject, codexHooksRepresentableSource,
-    RepresentableSource.toGovernanceGraph,
+  change codexHooksRepresentableSource.nodes.map RepresentableNode.toGovernanceNode =
+    (codexHooksProjectedGovernanceGraph : List GovernanceNodeFn)
+  simp [codexHooksRepresentableSource,
     codexHooksTransparentRepresentableNode_toGovernanceNode,
     codexHooksRegisteredActionDenyNode_toGovernanceNode,
     codexHooksProjectedGovernanceGraph]
@@ -848,8 +847,7 @@ theorem codexHooks_repr_welds_to_monotonicity_rejection :
   refine ⟨codexHooksRepresented_decision_equivalent,
     codexHooks_evalNode_matches_repr_on_auditGraphClaims,
     codexHooks_repr_eq_projected, ?_⟩
-  simpa [codexHooksRepresented_subject_eq_extracted] using
-    codexHooksGovernanceAdmissibilityRejectsMonotonicity
+  exact codexHooksGovernanceAdmissibilityRejectsMonotonicity
 
 private def codexHooksRegistrationEscalateProjectionGate :
     RepresentableGate where

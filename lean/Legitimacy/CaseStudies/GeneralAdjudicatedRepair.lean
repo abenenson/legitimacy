@@ -168,14 +168,8 @@ the repaired graph; the original case-study theorem is therefore a corollary of
 the generic repair surface. -/
 theorem codexHarness_repaired_codex_predicate_from_general :
     codexHarnessGraphThresholdAdjudicated
-      codexHarnessRepairedGovernanceGraph = true := by
-  simpa [codexHarnessGraphThresholdAdjudicated,
-    codexHarnessNodeThresholdAdjudicated,
-    codexHarnessGateThresholdAdjudicated,
-    graph_threshold_adjudicated,
-    nodeThresholdAdjudicated,
-    thresholdGateAdjudicated] using
-      codexHarness_repaired_graph_threshold_adjudicated_from_general
+      codexHarnessRepairedGovernanceGraph = true :=
+  codexHarness_repaired_graph_threshold_adjudicated_from_general
 
 /-- The Codex spectral projection supplies a positive pre-repair threshold
 witness for the strict general theorem. -/

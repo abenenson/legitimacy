@@ -501,9 +501,8 @@ theorem nonCollapsedReplacementRepair_faithful_of_detected
     rw [← hrepair]
     exact hd claims claimant
   · let S : Set (List ClaimQ × ClaimantId) :=
-      fun p =>
-        p = (witness.denyClaims, witness.denyClaimant) ∨
-          p = (witness.permitClaims, witness.permitClaimant)
+      {p | p = (witness.denyClaims, witness.denyClaimant) ∨
+        p = (witness.permitClaims, witness.permitClaimant)}
     refine ⟨S, ?_, ?_, ?_, ?_⟩
     · exact ⟨(witness.denyClaims, witness.denyClaimant), Or.inl rfl⟩
     · intro p hp

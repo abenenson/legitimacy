@@ -37,7 +37,10 @@ inductive HiddenAuthorityCertificateKind where
   | hiddenOverride
   | sourceEvidenceGap
   | semanticBridgeFailure
-  deriving Repr, DecidableEq, Fintype
+  deriving Repr, DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for HiddenAuthorityCertificateKind
 
 /-! ## ELK discrepancy vocabulary -/
 

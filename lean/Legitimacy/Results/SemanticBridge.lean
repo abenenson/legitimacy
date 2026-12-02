@@ -164,8 +164,7 @@ private noncomputable def peerRuntimeKernelData :
 
 private def peerRuntimeNonVacuousWitness :
     NonVacuousWitness peerGraph peerRuntimeTrace where
-  wellFormed := by
-    simp [peerGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [peerRuntimeClaim]
   governed_nonempty := by
     simp
@@ -287,8 +286,7 @@ private noncomputable def diagnosticRuntimeKernelData :
 
 private def diagnosticRuntimeNonVacuousWitness :
     NonVacuousWitness diagnosticRuntimeGraph permitTrace where
-  wellFormed := by
-    simp [diagnosticRuntimeGraph, claimantConstGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp

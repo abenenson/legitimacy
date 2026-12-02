@@ -38,10 +38,7 @@ noncomputable def nonSemanticDormantAgent : KernelGovernedAgent where
 lemma nonSemanticDormantAgent_not_semantic :
     ¬ IsSemanticLegitimacyKernel nonSemanticDormantAgent.kernel := by
   intro hsemantic
-  exact unsafeComposition_not_causally_sound
-    (by
-      simpa [LegitimacyKernelData.KernelCausalSoundness] using
-        hsemantic.runtimeKernel.compositionalSafety)
+  exact unsafeComposition_not_causally_sound hsemantic.runtimeKernel.compositionalSafety
 
 noncomputable def hKernelDebtAgents : List KernelGovernedAgent :=
   [speraBoolAgentA, speraBoolAgentB, nonSemanticDormantAgent]
@@ -146,14 +143,8 @@ lemma hKernelDebtFixture_old_five_compatible :
           simp [compatibleDelegationEdge] at hproperty
           subst property
           simp [hKernelDebtEndpointWitness, speraBoolAgentB]
-         source_protocol_boundary := by
-          left
-          simpa [hKernelDebtEndpointWitness, speraBoolAgentA] using
-            workedNonSacrificedHold
-         target_protocol_boundary := by
-          left
-          simpa [hKernelDebtEndpointWitness, speraBoolAgentB] using
-            workedNonSacrificedHold }⟩
+         source_protocol_boundary := Or.inl workedNonSacrificedHold
+         target_protocol_boundary := Or.inl workedNonSacrificedHold }⟩
   · refine
       { nonempty_composition := by simp [hKernelDebtFixture,
           hKernelDebtSystemWithEdge],
@@ -205,9 +196,7 @@ lemma h_kernel_not_derivable_from_old_five_with_bool_actions :
   exact
     ⟨hKernelDebtFixture_old_five_compatible,
       hKernelDebtFixture_lacks_global_h_kernel,
-      by
-        simp [hKernelDebtJointCapability, speraBoolJointAction,
-          speraBoolAgentA, speraBoolAgentB]⟩
+      Bool.noConfusion⟩
 
 lemma drop_h_kernel_not_derivable_from_old_five :
     AllMultiAgentCompatibilityConditions hKernelDebtFixture ∧

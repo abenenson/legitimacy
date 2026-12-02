@@ -285,7 +285,7 @@ theorem singlePeerChokepointGovernedSystem_peerSurfaceMap
   model_map := singlePeerChokepointGovernedSystem_admits_binary_modelMap S
   effective_surface := by
     constructor
-    · simp [peerGraph]
+    · rfl
     · intro node hmem
       cases hmem
   complete_tail := by

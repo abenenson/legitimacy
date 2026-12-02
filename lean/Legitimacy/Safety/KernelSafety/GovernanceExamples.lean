@@ -82,8 +82,7 @@ def exampleGovernedSystem : GovernedSystem 1 where
 /-- The concrete example graph is non-vacuous under the standard permit trace. -/
 def exampleGovernanceNonVacuousWitness :
     NonVacuousWitness exampleGovernanceGraph permitTrace where
-  wellFormed := by
-    simp [exampleGovernanceGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp
@@ -237,6 +236,8 @@ lemma exampleGovernance_spectralCarrierRepresentsGraph :
     have hspectral :
         ∀ i : Fin exampleGovernedSystem.graph.weightedSize,
           spectralCarrierDecision uniK5 sig5 i = BinaryDecision.Permit := by
+      change ∀ i : Fin 5, spectralCarrierDecision uniK5 sig5 i =
+        BinaryDecision.Permit
       -- native_decide: finite `uniK5`/`sig5` spectral readout over five nodes.
       native_decide
     calc
@@ -345,6 +346,8 @@ lemma thresholdGovernance_spectralCarrierRepresentsGraph :
           spectralCarrierDecision uniK5 thresholdSpectralSignal i =
             graphDecide thresholdGovernanceGraph
               thresholdGovernanceGraph.profileClaims i.val := by
+      change ∀ i : Fin 5, spectralCarrierDecision uniK5 thresholdSpectralSignal i =
+        graphDecide thresholdGovernanceGraph thresholdGovernanceGraph.profileClaims i.val
       -- native_decide: finite non-uniform `uniK5`/threshold graph profile.
       native_decide
     calc
@@ -427,8 +430,7 @@ lemma thresholdPermitTrace_permitEligible :
 
 def thresholdGovernanceNonVacuousWitness :
     NonVacuousWitness thresholdGovernanceGraph thresholdPermitTrace where
-  wellFormed := by
-    simp [thresholdGovernanceGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [thresholdPermitClaim]
   governed_nonempty := by
     simp
@@ -529,9 +531,7 @@ noncomputable def thresholdGovernanceSemanticKernel :
   runtimeKernel := thresholdGovernanceRuntimeKernel
   semanticBridge :=
     ⟨thresholdGovernanceGraph_allLegitimacyAxioms,
-      by
-        simpa [thresholdGovernanceKernelData] using
-          thresholdGovernance_spectralCarrierRepresentsGraph,
+      thresholdGovernance_spectralCarrierRepresentsGraph,
       thresholdGovernance_spectralWellConnected⟩
 
 /-- Semantic kernel witness for the concrete governance-graph example. -/
@@ -541,9 +541,7 @@ noncomputable def exampleGovernanceSemanticKernel :
   runtimeKernel := exampleGovernanceRuntimeKernel
   semanticBridge :=
     ⟨exampleGovernanceGraph_allLegitimacyAxioms,
-      by
-        simpa using
-          exampleGovernance_spectralCarrierRepresentsGraph,
+      exampleGovernance_spectralCarrierRepresentsGraph,
       exampleGovernance_spectralWellConnected⟩
 
 /-- Semantic kernel witness for the nontrivial Bool-action governance example. -/
@@ -616,6 +614,8 @@ lemma exampleGovernanceWideSignal_spectralCarrierRepresentsGraph :
         ∀ i : Fin exampleGovernedSystem.graph.weightedSize,
           spectralCarrierDecision uniK5 exampleGovernanceWideSignal i =
             BinaryDecision.Permit := by
+      change ∀ i : Fin 5, spectralCarrierDecision uniK5 exampleGovernanceWideSignal i =
+        BinaryDecision.Permit
       -- native_decide: finite `uniK5` widened-signal spectral readout.
       native_decide
     calc
@@ -908,9 +908,9 @@ lemma exampleThresholdTargetFromReplay_after_raise :
         (exampleThresholdActionSpace.applySeq
           [exampleThresholdAction.raiseThreshold] exampleGovernedSystem.state) =
       exampleThresholdWideSignalKernelData := by
-  simp [exampleThresholdTargetFromReplay, exampleThresholdActionSpace,
-    StateActionSpace.applySeq, applySupervisory, exampleGovernedSystem,
-    permitState]
+  apply ite_eq_left
+  simp [exampleThresholdActionSpace, StateActionSpace.applySeq, applySupervisory,
+    exampleGovernedSystem, permitState]
 
 lemma exampleThresholdTargetFromReplay_after_raise_invariant :
     KernelInvariant
@@ -945,13 +945,12 @@ private lemma exampleThresholdActionDrivenStep_action_trace_eq :
 lemma exampleThresholdActionDrivenStep_trace_nonempty :
     exampleThresholdActionDrivenStep.action_trace ≠ [] := by
   rw [exampleThresholdActionDrivenStep_action_trace_eq]
-  simp
+  exact List.cons_ne_nil _ _
 
 lemma exampleThresholdActionDrivenStep_realized_state_changed :
     exampleThresholdActionDrivenStep.realized_state ≠
       exampleGovernedSystem.state := by
-  simpa [exampleThresholdActionDrivenStep] using
-    exampleThresholdAction_replay_changes_state
+  exact exampleThresholdAction_replay_changes_state
 
 lemma exampleThresholdWideSignalKernelData_ne :
     exampleThresholdKernelData ≠ exampleThresholdWideSignalKernelData := by

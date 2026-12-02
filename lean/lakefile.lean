@@ -12,19 +12,14 @@ package legitimacy where
     ⟨`autoImplicit, false⟩
   ]
 
--- Mathlib is pinned to the commit resolved for Lean 4.29.1 so builds do not
+-- Mathlib is pinned to the commit resolved for Lean 4.36.0 so builds do not
 -- depend on mutable tag resolution.
 require mathlib from git
-  "https://github.com/leanprover-community/mathlib4.git" @ "5e932f97dd25535344f80f9dd8da3aab83df0fe6"
+  "https://github.com/leanprover-community/mathlib4.git" @ "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
-require «channel-capacity» from git
-  "https://github.com/abenenson/channel-capacity.git" @ "fdb4d1d18dba3e408fbe1969e09a4da3da2e313e"
-
-require «compact-spectral» from git
-  "https://github.com/abenenson/compact-spectral.git" @ "72cd62dbdd4c397d26fc0c5777d60fea2211e938"
-
-require «godel-loeb» from git
-  "https://github.com/abenenson/godel-loeb" @ "60a7a1098c34dbd0ee0833dde94ef5315f22d472"
+require «channel-capacity» from "vendor" / "channel-capacity"
+require «compact-spectral» from "vendor" / "compact-spectral"
+require «godel-loeb» from "vendor" / "godel-loeb"
 
 def corpusTheoremWitnessFiles (pkg : NPackage __name__) : Array System.FilePath :=
   let corpusRoot := pkg.dir / ".." / "audits" / "corpus"

@@ -393,15 +393,10 @@ theorem codexHarness_repaired_graph_threshold_adjudicated_generic :
 to be zero coordinatewise. -/
 theorem codexHarness_repaired_failure_signal_zero
     (i : Fin 17) :
-    codexHarnessRepairedFailureSignal i = 0 := by
-  simpa [codexHarnessRepairedFailureSignal,
-    codexHarnessDerivedRepairedFailureSignal] using
-    auditNodesThresholdSignalAt_eq_zero_of_all_adjudicated
-      codexHarnessRepairedGovernanceGraph.nodes
-      (by
-        simpa [graph_threshold_adjudicated] using
-          codexHarness_repaired_graph_threshold_adjudicated_generic)
-      i.val
+    codexHarnessRepairedFailureSignal i = 0 :=
+  auditNodesThresholdSignalAt_eq_zero_of_all_adjudicated
+    codexHarnessRepairedGovernanceGraph.nodes
+    codexHarness_repaired_graph_threshold_adjudicated_generic i.val
 
 /-- The repaired derived spectral witness has zero consistency vulnerability,
 derived from the repaired graph's adjudicated-threshold predicate. -/

@@ -135,10 +135,10 @@ theorem lfe_feasible_region_characterization
   · rintro ⟨hcv0, hcv1, hsv0, hsv1, hmv0, hmv1, hspv0, hspv1, hnv0, hnv1⟩
     intro i
     fin_cases i
-    · simpa using And.intro hcv0 hcv1
-    · simpa using And.intro hsv0 hsv1
-    · simpa using And.intro hmv0 hmv1
-    · simpa using And.intro hspv0 hspv1
-    · simpa using And.intro hnv0 hnv1
+    · exact ⟨hcv0, hcv1⟩
+    · exact ⟨hsv0, hsv1⟩
+    · exact ⟨hmv0, hmv1⟩
+    · exact ⟨hspv0, hspv1⟩
+    · exact ⟨hnv0, hnv1⟩
 
 end Legitimacy

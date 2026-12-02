@@ -342,8 +342,7 @@ theorem isLegitimacyKernel_rgStepSameCarrier_preservation
   exact
     { certifiable := h.certifiable
       observable := h.observable
-      corrigible := by
-        simpa [D'] using h.corrigible
+      corrigible := h.corrigible
       compositionalSafety := h.compositionalSafety
       nonVacuous := h.nonVacuous }
 
@@ -382,8 +381,7 @@ theorem isSemanticLegitimacyKernel_rgStepSameCarrier_preservation_of_correction_
     { runtimeKernel :=
         { certifiable := h.runtimeKernel.certifiable
           observable := h.runtimeKernel.observable
-          corrigible := by
-            simpa [D'] using h.runtimeKernel.corrigible
+          corrigible := h.runtimeKernel.corrigible
           compositionalSafety := h.runtimeKernel.compositionalSafety
           nonVacuous := h.runtimeKernel.nonVacuous }
       semanticBridge :=

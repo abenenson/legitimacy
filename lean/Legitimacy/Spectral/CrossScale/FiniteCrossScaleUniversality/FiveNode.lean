@@ -131,7 +131,7 @@ theorem uniK5_spectralGap_eq_certificate :
       (gap := (3 : Fin 5)) (last := (4 : Fin 5))
       (gapValue := 5) (total := 20)
       (by intro i; simpa using uniK5_eigenvalue0_zero_or_five i)
-      (by simpa using uniK5_sum_eigenvalues0)
+      (by exact uniK5_sum_eigenvalues0)
       (by intro i; exact GovGraph.eigenvalues_nonneg uniK5 i)
       (by intro i j hij; exact Matrix.IsHermitian.eigenvalues₀_antitone hA hij)
       (by decide)
@@ -248,7 +248,7 @@ private lemma bottleneck5_eigenvalue_exists_of_mulVec
     simpa [hA.spectrum_real_eq_range_eigenvalues] using hspectrum
   rcases hrange with ⟨i, hi⟩
   refine ⟨(Fintype.equivOfCardEq (Fintype.card_fin 5)).symm i, ?_⟩
-  simpa [Matrix.IsHermitian.eigenvalues, hA] using hi
+  exact hi
 
 private lemma bottleneck5_zero_eigenvalue_exists :
     ∃ i : Fin (Fintype.card (Fin 5)),

@@ -119,8 +119,8 @@ variable (G : GovGraph ℚ 7) (δ : ℚ)
 
 private lemma bridge_data_in_depth3_robust_basin
     (hBasin : G ∈ Depth3RobustBasin7At δ) :
-    (n7BridgeData δ G).spectralGraph ∈ Depth3RobustBasin7At δ := by
-  simpa [n7BridgeData, bridgeSpectralGraph] using hBasin
+    (n7BridgeData δ G).spectralGraph ∈ Depth3RobustBasin7At δ :=
+  hBasin
 
 private theorem edge01_selects_corrigibility :
     GovernanceSelectsCorrigibility

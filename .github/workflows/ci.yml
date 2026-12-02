@@ -39,6 +39,13 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - &make-build-space
+        name: Make room for the Lean and Rust builds
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h "$GITHUB_WORKSPACE"
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc
+          df -h "$GITHUB_WORKSPACE"
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # Rust toolchain action
         with:
           toolchain: 1.98.1
@@ -52,6 +59,7 @@ jobs:
           test: false
           lint: false
           use-github-cache: true
+          use-mathlib-cache: false # verify.sh fetches the imported mathlib modules.
       - name: Install ripgrep
         run: |
           sudo apt-get update
@@ -71,15 +79,6 @@ jobs:
         with:
           toolchain: 1.98.1
           components: clippy, rustfmt
-      - name: Set up Lean toolchain
-        uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9 # v1
-        with:
-          lake-package-directory: lean
-          auto-config: false
-          build: false
-          test: false
-          lint: false
-          use-github-cache: true
       - name: Install ripgrep
         run: |
           sudo apt-get update
@@ -97,6 +96,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           fetch-depth: 0
+      - *make-build-space
       - uses: dtolnay/rust-toolchain@4cda84d5c5c54efe2404f9d843567869ab1699d4 # Rust toolchain action
         with:
           toolchain: 1.98.1
@@ -110,6 +110,7 @@ jobs:
           test: false
           lint: false
           use-github-cache: true
+          use-mathlib-cache: false # verify.sh fetches the imported mathlib modules.
       - name: Install ripgrep
         run: |
           sudo apt-get update

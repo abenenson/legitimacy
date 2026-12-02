@@ -199,8 +199,7 @@ private theorem exampleGovernanceGraph_protocolNonVacuous :
     ProtocolNonVacuous exampleGovernanceGraph := by
   refine ⟨permitTrace, [permitClaim], [permitClaim], ?_⟩
   exact
-      ⟨exampleGovernanceTrace_consistent, by
-        simp [exampleGovernanceGraph],
+      ⟨exampleGovernanceTrace_consistent, List.cons_ne_nil _ _,
       by simp, permitTrace_bounded, by simp, by
         intro c hc
         simpa using hc,

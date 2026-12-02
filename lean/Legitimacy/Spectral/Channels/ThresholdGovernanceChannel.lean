@@ -159,7 +159,7 @@ def inputLInf {n : Nat} [NeZero n] (s s' : Fin n → ℚ) : ℚ :=
 /-- Every coordinate difference is bounded by the finite `ℓ∞` distance. -/
 lemma le_inputLInf {n : Nat} [NeZero n] (s s' : Fin n → ℚ) (i : Fin n) :
     |s i - s' i| ≤ inputLInf s s' := by
-  simpa [inputLInf] using
+  simpa only [inputLInf] using
     (Finset.le_sup'
       (s := Finset.univ (α := Fin n))
       (f := fun j : Fin n => |s j - s' j|)

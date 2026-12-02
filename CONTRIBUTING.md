@@ -6,7 +6,7 @@ Contributions are welcome. This document covers how to build, test, and propose 
 
 ```bash
 cargo build --release
-cd lean && lake exe cache get && lake build && cd ..
+lake build
 ```
 
 Lean build uses Mathlib via Lake; the first build pulls Mathlib and caches it under `lean/.lake/`.

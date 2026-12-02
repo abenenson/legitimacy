@@ -109,7 +109,7 @@ def peerGraphCompiledPolicyThreeClaimDecomposition :
     peerGraphCompiledPolicyThreeClaimGraphDecisions.1
     (by
       refine ⟨⟨0, by native_decide⟩, ?_⟩
-      simpa [peerGraphCompiledPolicyThreeClaims] using
+      simpa [peerGraphCompiledPolicyThreeClaims, peerGraphCompiledPolicyClaimOne] using
         peerGraphCompiledPolicyThreeClaimGraphDecisions.2)
 
 /-- The concrete three-claim decomposition inhabits the compiled attack

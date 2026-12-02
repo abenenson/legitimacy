@@ -62,7 +62,7 @@ lemma GovGraph.cv_nonneg
     simp [p]
   exact le_trans (abs_nonneg _) <|
     by
-      simpa [GovGraph.cv] using
+      simpa only [GovGraph.cv] using
         (Finset.le_sup'
           (s := Finset.univ)
           (f := fun q : Fin n × Fin n =>

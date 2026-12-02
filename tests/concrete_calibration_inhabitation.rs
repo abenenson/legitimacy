@@ -102,8 +102,12 @@ open GovernanceChannel
 
 def adhocTwoNodeGraph : GovGraph Rat 2 where
   weights := !![0, 1; 1, 0]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> rfl
+  weight_nonneg := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> decide
   weight_self_zero := by decide
 
 def adhocTwoNodeSignal : Fin 2 -> Rat := ![0, 1 / 3]

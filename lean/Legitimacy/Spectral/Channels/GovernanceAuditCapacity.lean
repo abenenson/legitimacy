@@ -146,12 +146,12 @@ theorem reportable_of_capacity_for_finite_output
     AuditPriorReportable K p :=
   auditPriorReportable_of_finite_output K p
 
-/-- A non-atomic output row with positive input mass is not reportable: no
-singleton report has positive probability. -/
+/-- An output row with zero mass on every singleton cannot be reportable when
+its input has positive mass. -/
 theorem auditPriorReportable_fails_of_nonAtomic_positive_input
     (K : GovernanceAuditChannel G claims α β) (p : ProbabilityMeasure α)
     {x : α} (hx : 0 < (p.toMeasure {x}).toReal)
-    [NoAtoms (K.channel.kernel x)] :
+    [NullSingletonClass (K.channel.kernel x)] :
     ¬ AuditPriorReportable K p := by
   intro hreport
   obtain ⟨y, hy⟩ := hreport x hx
@@ -404,8 +404,8 @@ theorem unitAuditPrior_capacityAchieving_nonAtomicUnitInterval :
 
 theorem nonAtomicUnitIntervalAuditChannel_not_reportable :
     ¬ AuditPriorReportable nonAtomicUnitIntervalAuditChannel unitAuditPrior := by
-  haveI : NoAtoms (nonAtomicUnitIntervalAuditChannel.channel.kernel ()) := by
-    change NoAtoms (volume : Measure I)
+  have : NullSingletonClass (nonAtomicUnitIntervalAuditChannel.channel.kernel ()) := by
+    change NullSingletonClass (volume : Measure I)
     infer_instance
   exact auditPriorReportable_fails_of_nonAtomic_positive_input
     nonAtomicUnitIntervalAuditChannel unitAuditPrior unitAuditPrior_singleton_pos

@@ -18,17 +18,23 @@ namespace Legitimacy
 
 open Matrix BigOperators
 
+private lemma uniK9_laplacianR_entry (i j : Fin 9) :
+    uniK9.laplacianR i j = if i = j then 8 else -1 := by
+  have degree : uniK9.deg i = 8 := by
+    change (∑ j : Fin 9, if i = j then (0 : ℚ) else 1) = 8
+    fin_cases i <;> norm_num [Fin.sum_univ_succ]
+  change (↑((if i = j then uniK9.deg i else 0) - (if i = j then 0 else 1)) : ℝ) = _
+  rw [degree]
+  split <;> norm_num
+
 private lemma uniK9_laplacianR_mulVec (x : Fin 9 → ℝ) (i : Fin 9) :
     (uniK9.laplacianR *ᵥ x) i = 9 * x i - ∑ j : Fin 9, x j := by
   fin_cases i <;>
-    simp [Matrix.mulVec, dotProduct, GovGraph.laplacianR, GovGraph.laplacian,
-      GovGraph.degMatrix, GovGraph.deg, GovGraph.W, uniK9, Fin.sum_univ_succ] <;>
-      ring_nf
+    simp [Matrix.mulVec, dotProduct, uniK9_laplacianR_entry, Fin.sum_univ_succ] <;>
+    ring
 
 private lemma uniK9_laplacianR_trace : uniK9.laplacianR.trace = 72 := by
-  simp [Matrix.trace, GovGraph.laplacianR, GovGraph.laplacian, GovGraph.degMatrix,
-    GovGraph.deg, GovGraph.W, uniK9, Fin.sum_univ_succ]
-  ring_nf
+  norm_num [Matrix.trace, uniK9_laplacianR_entry, Fin.sum_univ_succ]
 
 private lemma uniK9_eigenvalue_zero_or_nine (i : Fin 9) :
     let hA := uniK9.laplacianR_isHermitian
@@ -123,7 +129,7 @@ theorem uniK9_spectralGap_eq_certificate :
       (gap := (7 : Fin 9)) (last := (8 : Fin 9))
       (gapValue := 9) (total := 72)
       (by intro i; simpa using uniK9_eigenvalue0_zero_or_nine i)
-      (by simpa using uniK9_sum_eigenvalues0)
+      (by exact uniK9_sum_eigenvalues0)
       (by intro i; exact GovGraph.eigenvalues_nonneg uniK9 i)
       (by intro i j hij; exact Matrix.IsHermitian.eigenvalues₀_antitone hA hij)
       (by decide)
@@ -249,7 +255,7 @@ private lemma bottleneck9_bi_eigenvalue_exists_of_mulVec
     simpa [hA.spectrum_real_eq_range_eigenvalues] using hspectrum
   rcases hrange with ⟨i, hi⟩
   refine ⟨(Fintype.equivOfCardEq (Fintype.card_fin 9)).symm i, ?_⟩
-  simpa [Matrix.IsHermitian.eigenvalues, hA] using hi
+  exact hi
 
 private lemma bottleneck9_bi_zero_eigenvalue_exists :
     ∃ i : Fin (Fintype.card (Fin 9)),

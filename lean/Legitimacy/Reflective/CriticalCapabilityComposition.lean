@@ -199,7 +199,8 @@ theorem criticalCapabilityReflectiveSystem_stable_eq_core
     (criticalCapabilityReflectiveSystem G s δ Cbelow Cabove).stable =
       criticalCapabilityStableState := by
   change depth2Step.lfp = depth2Core
-  simpa [criticalCapabilityStableState] using depth2ReflectiveSystem_stable_eq_core
+  simpa only [ReflectiveGovernanceFixedPointSystem.stable, depth2ReflectiveSystem]
+    using depth2ReflectiveSystem_stable_eq_core
 
 /-- The above-threshold marker is transient, not another fixed point. -/
 theorem criticalCapabilityAboveTransient_not_fixed :
@@ -207,7 +208,7 @@ theorem criticalCapabilityAboveTransient_not_fixed :
       criticalCapabilityAboveTransientState := by
   intro hfixed
   have hzero : (0 : Fin 4) ∈ depth2Step criticalCapabilityAboveTransientState := by
-    simp [criticalCapabilityAboveTransientState, depth2Step, depth2StepSet]
+    simp [criticalCapabilityAboveTransientState, depth2Step, DFunLike.coe, depth2StepSet]
   have hzero' : (0 : Fin 4) ∈ criticalCapabilityAboveTransientState := by
     simpa [hfixed] using hzero
   simp [criticalCapabilityAboveTransientState] at hzero'
@@ -218,7 +219,7 @@ theorem criticalCapabilityAboveTransient_steps_to_core :
   ext i
   fin_cases i <;>
     simp [criticalCapabilityAboveTransientState, criticalCapabilityStableState,
-      depth2Core, depth2Step, depth2StepSet]
+      depth2Core, depth2Step, DFunLike.coe, depth2StepSet]
 
 /-- At the stable state, the selected capability is the low capability. -/
 theorem criticalCapabilityStableState_capability
@@ -771,8 +772,8 @@ theorem concreteCriticalCapabilityReflectiveSystem_transient_above_threshold :
       concrete_C_star_values.1
     rw [hstar]
     exact hinternal
-  · simpa [concreteCriticalCapabilityReflectiveSystem] using
-      criticalCapabilityAboveTransient_steps_to_core
+  · change depth2Step criticalCapabilityAboveTransientState = criticalCapabilityStableState
+    exact criticalCapabilityAboveTransient_steps_to_core
 
 end ReflectiveGovernanceFixedPointSystem
 end Reflective

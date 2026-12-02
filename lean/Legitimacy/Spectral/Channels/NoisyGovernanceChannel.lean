@@ -8,7 +8,7 @@ import Legitimacy.Spectral.Channels.BinaryDecisionHelpers
 import ChannelCapacity.Finite
 import ChannelCapacity.NonDegeneracy
 import Mathlib.Probability.ProbabilityMassFunction.Basic
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
+import Legitimacy.Foundations.BernoulliPMF
 
 /-!
 # NoisyGovernanceChannel
@@ -50,7 +50,7 @@ def keepMass (η : NNReal) : NNReal :=
 
 noncomputable def noisyThresholdRow
     (η : NNReal) (_hη : η ≤ (1 : NNReal)) (d : BinaryDecision) : PMF BinaryDecision :=
-  (PMF.bernoulli (keepMass η) (by simp [keepMass])).map
+  (bernoulliPMF (keepMass η) (by simp [keepMass])).map
     (fun b => if b then d else flipDecision d)
 
 @[simp] private lemma noisyThresholdRow_apply_self

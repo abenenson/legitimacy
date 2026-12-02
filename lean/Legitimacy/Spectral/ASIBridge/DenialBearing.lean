@@ -125,8 +125,7 @@ private def claimPresenceK5LayerEval : LayerEval 0 where
 
 def claimPresenceK5GovernanceNonVacuousWitness :
     NonVacuousWitness claimPresenceK5GovernanceGraph permitTrace where
-  wellFormed := by
-    simp [claimPresenceK5GovernanceGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp
@@ -190,9 +189,9 @@ lemma claimPresenceK5GovernanceGraph_canonical_permits
         claimPresenceK5GovernanceGraph.profileClaims i.val =
       BinaryDecision.Permit := by
   rw [claimPresenceK5GovernanceGraph_decides]
-  simp [GovernanceGraph.profileClaims]
+  apply ite_eq_left
   refine ⟨⟨i.val, i.val + 1, by exact_mod_cast Nat.succ_pos i.val, []⟩, ?_, rfl⟩
-  simp [claimPresenceK5GovernanceGraph, GovernanceGraph.weightedSize]
+  simp [GovernanceGraph.profileClaims]
 
 theorem claimPresenceK5KernelData_spectralCarrierRepresentsGraph :
     SpectralCarrierRepresentsGraph claimPresenceK5GovernedSystem.graph
@@ -208,7 +207,7 @@ theorem claimPresenceK5KernelData_spectralCarrierRepresentsGraph :
   canonicalProfileRecovery := by
     intro representative _hsize hclass i
     have hspectral :
-        ∀ i : Fin claimPresenceK5GovernedSystem.graph.weightedSize,
+        ∀ i : Fin 5,
           spectralCarrierDecision uniK5 sig5 i = BinaryDecision.Permit := by
       native_decide
     calc

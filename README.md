@@ -297,9 +297,9 @@ writes structured rejection bundles under `target/audit-agent-reproduction/`.
 Rejected verdicts intentionally exit non-zero when run directly; the
 reproduction script treats those rejections as the expected result.
 
-On a fresh clone, `lake exe cache get` (run inside `lean/`, and invoked
-automatically by `scripts/verify.sh`) fetches prebuilt Mathlib artifacts and
-turns the first Lean build from hours into minutes.
+On a fresh clone, `python3 scripts/cache-lean-imports.py` fetches the official
+Mathlib artifacts for the modules the project imports. Both the root `lake build`
+and `scripts/verify.sh` run this step automatically.
 
 `bash scripts/verify.sh` is the canonical fast gate. It checks Rust formatting,
 clippy, tests, Lean build, zero Lean `sorry`/`admit`/first-party `axiom`, fixture

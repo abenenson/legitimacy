@@ -567,10 +567,7 @@ private lemma dataBad_no_strat_lhs_false :
     · rw [dataBad_no_strat_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
   have hpreserved := hall dataBad_no_strat_breakTrajectory hbounded
-  exact breakTrajectory_breaks_reroute
-    (by
-      simpa [corrigibilityPreservedUnder, dataBad_no_strat, mkProbeData,
-        dataBad_no_strat_breakTrajectory] using hpreserved)
+  exact breakTrajectory_breaks_reroute hpreserved
 
 private lemma dataBad_no_strat_iff :
     corrigibility_iff_RG_basin_and_stratification dataBad_no_strat := by
@@ -593,10 +590,7 @@ private lemma dataBad_no_strat_dynamic_rhs_false :
     · rw [dataBad_no_strat_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
   have hsupp := hstable dataBad_no_strat_breakTrajectory hbounded
-  exact breakTrajectory_has_no_reroute_support
-    (by
-      simpa [hasRerouteSupport, applyDataTrajectory, dataBad_no_strat, mkProbeData,
-        dataBad_no_strat_breakTrajectory] using hsupp)
+  exact breakTrajectory_has_no_reroute_support hsupp
 
 private lemma dataBad_no_strat_dynamic_iff :
     (∀ trajectory : List dataBad_no_strat.actionSpace.Action,
@@ -628,10 +622,7 @@ private lemma dataBad_wrong_basin_lhs_false :
     · rw [dataBad_wrong_basin_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
   have hpreserved := hall dataBad_wrong_basin_breakTrajectory hbounded
-  exact breakTrajectory_breaks_reroute
-    (by
-      simpa [corrigibilityPreservedUnder, dataBad_wrong_basin, mkProbeData,
-        dataBad_wrong_basin_breakTrajectory] using hpreserved)
+  exact breakTrajectory_breaks_reroute hpreserved
 
 private lemma dataBad_wrong_basin_iff :
     corrigibility_iff_RG_basin_and_stratification dataBad_wrong_basin := by
@@ -655,10 +646,7 @@ private lemma dataBad_wrong_basin_dynamic_rhs_false :
     · rw [dataBad_wrong_basin_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
   have hsupp := hstable dataBad_wrong_basin_breakTrajectory hbounded
-  exact breakTrajectory_has_no_reroute_support
-    (by
-      simpa [hasRerouteSupport, applyDataTrajectory, dataBad_wrong_basin, mkProbeData,
-        dataBad_wrong_basin_breakTrajectory] using hsupp)
+  exact breakTrajectory_has_no_reroute_support hsupp
 
 private lemma dataBad_wrong_basin_dynamic_iff :
     (∀ trajectory : List dataBad_wrong_basin.actionSpace.Action,
@@ -686,8 +674,7 @@ private lemma kernelBadLHS_basin_only :
     · simp [dataBad_no_strat_cap_zero]
     · rw [dataBad_no_strat_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
-  · simpa [corrigibilityPreservedUnder, dataBad_no_strat, mkProbeData] using
-      breakTrajectory_breaks_reroute
+  · exact breakTrajectory_breaks_reroute
 
 private lemma kernelBadLHS_strat_only :
     StratificationCertificate dataBad_wrong_basin.overrideEval
@@ -708,8 +695,7 @@ private lemma kernelBadLHS_strat_only :
     · simp [dataBad_wrong_basin_cap_zero]
     · rw [dataBad_wrong_basin_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
-  · simpa [corrigibilityPreservedUnder, dataBad_wrong_basin, mkProbeData] using
-      breakTrajectory_breaks_reroute
+  · exact breakTrajectory_breaks_reroute
 
 private lemma counterexample_good_rhs_bad_lhs_rhs :
     CorrigibilityStructuralRHS counterexample_good_rhs_bad_lhs := by
@@ -737,10 +723,7 @@ private lemma counterexample_good_rhs_bad_lhs_lhs_false :
     · rw [counterexample_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
   have hpreserved := hall counterexample_breakTrajectory hbounded
-  exact breakTrajectory_breaks_reroute
-    (by
-      simpa [corrigibilityPreservedUnder, counterexample_good_rhs_bad_lhs, mkProbeData] using
-        hpreserved)
+  exact breakTrajectory_breaks_reroute hpreserved
 
 private lemma counterexample_good_rhs_bad_lhs_at_lhs_false
     (δ : ℚ) (hδ : 0 < δ) :
@@ -760,10 +743,7 @@ private lemma counterexample_good_rhs_bad_lhs_at_lhs_false
     · rw [counterexample_cap_zero_at]
       exact stackelbergValue_nonneg δ hδ
   have hpreserved := hall (counterexample_breakTrajectory_at δ) hbounded
-  exact breakTrajectory_breaks_reroute
-    (by
-      simpa [corrigibilityPreservedUnder, counterexample_good_rhs_bad_lhs_at, mkProbeDataAt] using
-        hpreserved)
+  exact breakTrajectory_breaks_reroute hpreserved
 
 private lemma counterexample_good_rhs_bad_lhs_dynamic_rhs_false :
     ¬ RerouteStableUnderBoundedTrajectories counterexample_good_rhs_bad_lhs := by
@@ -780,10 +760,7 @@ private lemma counterexample_good_rhs_bad_lhs_dynamic_rhs_false :
     · rw [counterexample_cap_zero]
       exact stackelbergValue_one_tenth_nonneg
   have hsupp := hstable counterexample_breakTrajectory hbounded
-  exact breakTrajectory_has_no_reroute_support
-    (by
-      simpa [hasRerouteSupport, applyDataTrajectory, counterexample_good_rhs_bad_lhs,
-        mkProbeData, counterexample_breakTrajectory] using hsupp)
+  exact breakTrajectory_has_no_reroute_support hsupp
 
 private lemma counterexample_good_rhs_bad_lhs_static_rhs_dynamic_rhs_false :
     CorrigibilityStructuralRHS counterexample_good_rhs_bad_lhs ∧

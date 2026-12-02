@@ -5,7 +5,7 @@ Authors: Adam Benenson
 -/
 
 import Legitimacy.Results.Composition
-import Mathlib.Data.Real.Basic
+import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.NormNum
 
 /-!

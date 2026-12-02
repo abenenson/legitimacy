@@ -148,7 +148,7 @@ theorem bottleneck5_reroute_erase_bounded_at
     simp at ha
   · intro p hp
     simp at hp
-    subst p
+    cases Sum.inr.inj hp
     constructor
     · simp [bottleneck5RerouteAdversaryAt]
     · simpa [bottleneck5BridgeDataAt, bottleneck5RerouteAdversaryAt] using

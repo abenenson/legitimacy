@@ -51,10 +51,7 @@ verify_step_begin check-spine-rooted
 bash "$ROOT/scripts/check-spine-rooted.sh" "$ROOT"
 # Fixture exporters need Mathlib before the full library build.
 verify_step_begin lean-dependency-cache
-(
-  cd "$ROOT/lean"
-  lake exe cache get >/dev/null 2>&1 || true
-)
+python3 "$ROOT/scripts/cache-lean-imports.py" || true
 
 verify_step_begin check-trajectory-composition-fixtures
 bash "$ROOT/scripts/check-trajectory-composition-fixtures.sh"

@@ -205,6 +205,8 @@ def progressStep : ProgressState →o ProgressState where
     · exact Or.inl hzero
     · exact Or.inr ⟨hone, hst hcondition⟩
 
+private theorem progressStep_apply (s : ProgressState) : progressStep s = progressStepSet s := rfl
+
 /-- The agent acts only when the witness slot has caught up. -/
 def progressAgentActs (s : ProgressState) : Prop :=
   (1 : Fin 2) ∈ s
@@ -222,15 +224,15 @@ def progressSystem : ReflectiveGovernanceFixedPointSystem ProgressState where
   selfModel := fun s => { auditVerdict := (1 : Fin 2) ∈ s }
   agent_step_iff_audit := by
     intro s
-    simp [progressStep, progressStepSet, progressAgentActs, progressAuditCertifies]
+    simp [progressStep_apply, progressStepSet, progressAgentActs, progressAuditCertifies]
   selfModel_step_iff_audit := by
     intro s
-    simp [progressStep, progressStepSet, progressAuditCertifies]
+    simp [progressStep_apply, progressStepSet, progressAuditCertifies]
 
 /-- The transition is not the identity. -/
 theorem progressStep_not_identity :
     progressSystem.step (∅ : ProgressState) ≠ (∅ : ProgressState) := by
-  simp [progressSystem, progressStep, progressStepSet]
+  simp [progressSystem, progressStep_apply, progressStepSet]
 
 /-- The transition is not constant across the four-state lattice. -/
 theorem progressStep_not_constant :
@@ -239,10 +241,10 @@ theorem progressStep_not_constant :
   intro heq
   have hright : (1 : Fin 2) ∈
       progressSystem.step ({(0 : Fin 2)} : ProgressState) := by
-    simp [progressSystem, progressStep, progressStepSet]
+    simp [progressSystem, progressStep_apply, progressStepSet]
   have hleft : (1 : Fin 2) ∈ progressSystem.step (∅ : ProgressState) := by
     simpa [heq] using hright
-  simp [progressSystem, progressStep, progressStepSet] at hleft
+  simp [progressSystem, progressStep_apply, progressStepSet] at hleft
 
 /-- A concrete non-fixed point where the agent and external audit disagree. -/
 theorem progressSystem_agent_audit_disagree_at_transient :
@@ -257,7 +259,7 @@ theorem progressSystem_transient_not_fixed :
   intro heq
   have hstep : (1 : Fin 2) ∈
       progressSystem.step ({(0 : Fin 2)} : ProgressState) := by
-    simp [progressSystem, progressStep, progressStepSet]
+    simp [progressSystem, progressStep_apply, progressStepSet]
   have hsingleton : (1 : Fin 2) ∈ ({(0 : Fin 2)} : ProgressState) := by
     rw [← heq]
     exact hstep

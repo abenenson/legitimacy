@@ -50,8 +50,8 @@ def ofMathlibAdjunction
   right := R
   unit := adj.unit
   counit := adj.counit
-  left_triangle := adj.left_triangle
-  right_triangle := adj.right_triangle
+  left_triangle := by ext X; exact adj.left_triangle_components X
+  right_triangle := by ext Y; exact adj.right_triangle_components Y
 end GovernanceAdjunction
 /-! ## Identity sanity probe -/
 structure FineClaimantResolution where
@@ -398,9 +398,11 @@ theorem graphDecide_pairBlockMixedGraph_roundTrip (claims : List ClaimQ)
       graphDecide [fun _ claimant =>
         if (claimant / 2) % 2 == 0 then BinaryDecision.Permit else BinaryDecision.Deny]
         claims claimant := by
-  simp [claimantRefineGraph, claimantCoarsenGraph, graphDecide,
-    relabelGovernanceGraph, relabelGovernanceNode, pairRepresentative,
-    pairBlock]
+  change (match (if pairBlock (pairRepresentative (pairBlock claimant)) % 2 == 0
+      then BinaryDecision.Permit else BinaryDecision.Deny) with
+    | .Deny => BinaryDecision.Deny | .Permit => BinaryDecision.Permit) = _
+  rw [pairBlock_pairRepresentative]
+  rfl
 
 /-! ### Decision-preserving governance-graph homomorphisms -/
 
@@ -448,7 +450,7 @@ instance governanceGraphObjectCategory : Category GovernanceGraphObject where
       have hg := g.preserves_decision
         (claims.map (relabelClaim f.claimantMap)) (f.claimantMap claimant)
       have hf := f.preserves_decision claims claimant
-      simpa [Function.comp, List.map_map] using hg.trans hf }
+      simpa [List.map_map, Function.comp_def] using hg.trans hf }
   id_comp := by
     intro X Y f
     apply GovernanceGraphHom.ext
@@ -548,7 +550,7 @@ def comp {X Y Z : GovernanceGraphObject}
     have hg := g.preserves_decision
       (claims.map (relabelClaim f.claimantMap)) (f.claimantMap claimant)
     have hf := f.preserves_decision claims claimant
-    simpa [Function.comp, List.map_map] using hg.trans hf
+    simpa [List.map_map, Function.comp_def] using hg.trans hf
   commutes_pairRepresentative := by
     intro claimant
     simp [Function.comp, f.commutes_pairRepresentative,
@@ -911,8 +913,7 @@ def concretePermitGraphUnitHom :
   claimantMap := id
   preserves_decision := by
     intro claims claimant
-    simp [concretePermitGraphObject, concretePermitCoarsenRefineObject, concretePermitGraph,
-      claimantRefineGraph, claimantCoarsenGraph, relabelGovernanceGraph, relabelGovernanceNode, graphDecide]
+    rfl
 
 def concretePermitGraphCounitHom :
     GovernanceGraphHom
@@ -920,8 +921,7 @@ def concretePermitGraphCounitHom :
   claimantMap := id
   preserves_decision := by
     intro claims claimant
-    simp [concretePermitGraphObject, concretePermitRefineCoarsenObject, concretePermitGraph,
-      claimantRefineGraph, claimantCoarsenGraph, relabelGovernanceGraph, relabelGovernanceNode, graphDecide]
+    rfl
 
 /-- The constant-permit graph has decision-preserving unit and counit witnesses. Both directions of the coarsen/refine round trip are inhabited because relabeling claimants does not change the graph's permit decision. This is the concrete positive fixture for the graph-level adjunction API. -/
 theorem concretePermitGraph_has_decision_preserving_unit_counit :
@@ -969,8 +969,8 @@ def pairBlockMixedGraphUnitHom :
   claimantMap := id
   preserves_decision := by
     intro claims claimant
-    simpa [pairBlockMixedCoarsenRefineObject, pairBlockMixedGraph] using
-      graphDecide_pairBlockMixedGraph_roundTrip claims claimant
+    rw [show claims.map (relabelClaim id) = claims from map_relabel_self claims]
+    exact graphDecide_pairBlockMixedGraph_roundTrip claims claimant
 
 def pairBlockMixedGraphCounitHom :
     GovernanceGraphHom

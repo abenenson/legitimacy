@@ -144,9 +144,8 @@ lemma override_comp
     (G₁ G₂ : GovernanceGraph)
     (hov : hasOverride G₁) :
     hasOverride (govAppend G₁ G₂) := by
-  obtain ⟨rest, hG₁⟩ := hov
-  refine ⟨govAppend rest G₂, ?_⟩
-  simp [govAppend, hG₁]
+  obtain ⟨rest, rfl⟩ := hov
+  exact ⟨govAppend rest G₂, rfl⟩
 
 /-- Any graph with an override prefix denies even after graph composition. -/
 lemma override_comp_denies

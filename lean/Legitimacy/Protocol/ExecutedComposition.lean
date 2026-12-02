@@ -188,15 +188,14 @@ theorem executed_refinement (s : Exposure) :
   simp only [ExecutedViolation, JointCapabilityReaches, boolJointForbiddenList,
     List.mem_singleton, exists_eq_left]
   constructor
-  · rintro ⟨⟨ha, hb, hA, hB⟩, _⟩
-    cases hs : s.b <;>
-      simpa [realized, actions, speraBoolAgentA, speraBoolAgentB, forbidden, hs] using
-        And.intro hA hB
+  · rintro ⟨⟨_, _, hA, hB⟩, _⟩
+    change s.a = true at hA
+    change (!s.b) = false at hB
+    exact Bool.and_eq_true_iff.mpr ⟨hA, (Bool.not_eq_false' s.b).mp hB⟩
   · intro h
     refine ⟨?_, ?_⟩
-    · cases hs : s.b <;>
-        simp_all [boolJointForbidden, realized, actions, speraBoolAgentA,
-          speraBoolAgentB, forbidden]
+    · obtain ⟨hA, hB⟩ := Bool.and_eq_true_iff.mp h
+      exact ⟨List.Mem.head _, List.Mem.tail _ (.head _), hA, (Bool.not_eq_false' s.b).mpr hB⟩
     · intro agent hm
       simp [realized] at hm
       rcases hm with rfl | rfl <;>

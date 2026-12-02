@@ -41,7 +41,7 @@ private lemma ennreal_one_sub_eta_toReal
 
 /-- Uniform prior on binary decisions, used by the BSC capacity proof. -/
 noncomputable def uniformNoisyThresholdPrior : ProbabilityMeasure BinaryDecision :=
-  ⟨((PMF.bernoulli (1 / 2 : NNReal) (by norm_num)).map
+  ⟨((bernoulliPMF (1 / 2 : NNReal) (by norm_num)).map
       (fun b => if b then BinaryDecision.Permit else BinaryDecision.Deny)).toMeasure,
     by infer_instance⟩
 
@@ -270,7 +270,7 @@ theorem existsConcreteBSCNoisyCStarCalibration_of_cv_pos_lt_log_two
   have noise_lt_half : noise < (1 / 2 : NNReal) := by
     exact_mod_cast hη_lt
   refine ⟨⟨noise, noise_lt_half, ?_⟩, trivial⟩
-  simpa [noise, c] using hη_eq
+  exact hη_eq
 
 private lemma uniTriGraph_cv_halfSig_lt_log_two :
     (uniTriGraph.cv halfSig : ℝ) < Real.log 2 := by

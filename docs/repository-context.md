@@ -90,10 +90,10 @@ not define the scope of the wider headline theorem.
 (`lean/Legitimacy/Safety/KernelSafety/BinaryDecisionPipeline.lean:132`) turns the obstruction into a live activation condition. For a complete peer-relative surface, live compilation is equivalent to live compilation with the forced peer-relative sacrifices declared. It connects the mathematical obstruction to the protocol state machine: the problem is not that a peer-relative surface can never be used, but that its forced consistency and monotonicity sacrifices cannot remain hidden.
 
 `no_universal_repair_preserves_strict_decision_preservation`
-(`lean/Legitimacy/CaseStudies/UniversalRepair.lean:974`) gives the negative side of the repair boundary. A universal repair function cannot both close every detected diagnostic failure and preserve strict decision behavior. This prevents the public story from implying that the forced sacrifice can be patched away while leaving the original governance behavior unchanged.
+(`lean/Legitimacy/CaseStudies/UniversalRepair.lean:973`) gives the negative side of the repair boundary. A universal repair function cannot both close every detected diagnostic failure and preserve strict decision behavior. This prevents the public story from implying that the forced sacrifice can be patched away while leaving the original governance behavior unchanged.
 
 `nonCollapsedReplacementRepair_universal_under_nontrivial_faithfulness`
-(`lean/Legitimacy/CaseStudies/UniversalRepair.lean:988`) gives the matching positive side. Universal replacement repair exists at the weaker non-collapsed faithfulness level. Together with the strict-preservation impossibility, it makes repair scope explicit: replacement can produce a nontrivial satisfying graph, but exact behavior preservation is too strong.
+(`lean/Legitimacy/CaseStudies/UniversalRepair.lean:987`) gives the matching positive side. Universal replacement repair exists at the weaker non-collapsed faithfulness level. Together with the strict-preservation impossibility, it makes repair scope explicit: replacement can produce a nontrivial satisfying graph, but exact behavior preservation is too strong.
 
 #### 2. Capability Scaling Phase Transition
 
@@ -115,10 +115,10 @@ not define the scope of the wider headline theorem.
 #### 3. Verification Capacity Transmission
 
 `GovernanceChannel.channel_capacity_bounds_C_star`
-(`lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:551`) connects finite-channel verification capacity to the same critical capability threshold. Given a graph-calibrated capacity certificate, the Shannon channel-capacity value bounds `C_star`. This is the bridge that makes capacity a verifier-side constraint rather than a separate metaphor.
+(`lean/Legitimacy/Spectral/Channels/CStarChannelBridge.lean:550`) connects finite-channel verification capacity to the same critical capability threshold. Given a graph-calibrated capacity certificate, the Shannon channel-capacity value bounds `C_star`. This is the bridge that makes capacity a verifier-side constraint rather than a separate metaphor.
 
 `governance_capacity_alignment_threshold`
-(`lean/Legitimacy/Spectral/Capacity/CapacityConverse.lean:244`) is the target-saturating
+(`lean/Legitimacy/Spectral/Capacity/CapacityConverse.lean:243`) is the target-saturating
 capacity-converse endpoint. Under positive spectral vulnerability, positive
 tolerance, `C_star G s δ ≤ protocol.target_capability`, coordinate saturation
 at that target, and any positive log-rate lower bound for the message family,
@@ -159,7 +159,7 @@ detection completeness.
 (`lean/Legitimacy/Behavioral/ConstitutionalAILineage.lean:803`) is a narrow deployment-side lineage bridge. For the constructed Constitutional-AI-trained audit subject, zero consistency vulnerability transports to game strategyproofness through the formal spectral/behavioral embedding. This is not a full embedding of Anthropic Constitutional AI; it is the scoped proof that the deployment policy surface can participate in the same zero-CV spectral discipline.
 
 `codexHarness_stage4_threshold_removed_derives_finite_audit`
-(`lean/Legitimacy/CaseStudies/CodexHarness.lean:680`) is the concrete harness activation endpoint. Stage-2 threshold removal gives zero CV on the derived repaired carrier, zero CV gives a zero repaired threshold signal, the zero signal derives monotonicity and nonvacuity passes, and the named per-check statuses compose to the production admissibility verdict. The supporting theorem `codexHarness_repaired_spectral_zero_derives_monotonicity_pass` remains load-bearing inside the case study, while the public spine keeps the final finite-audit derivation.
+(`lean/Legitimacy/CaseStudies/CodexHarness.lean:675`) is the concrete harness activation endpoint. Stage-2 threshold removal gives zero CV on the derived repaired carrier, zero CV gives a zero repaired threshold signal, the zero signal derives monotonicity and nonvacuity passes, and the named per-check statuses compose to the production admissibility verdict. The supporting theorem `codexHarness_repaired_spectral_zero_derives_monotonicity_pass` remains load-bearing inside the case study, while the public spine keeps the final finite-audit derivation.
 
 ## Current Boundary Design Notes
 
@@ -249,7 +249,7 @@ extractor behavior without adding fixture names to the root facade.
 
 | Claim | Where to inspect | Boundary |
 | --- | --- | --- |
-| Peer-relative governance has a forced consistency / solidarity / monotonicity tradeoff (with strategyproofness derived). | `papers/03-impossibility-theorem.md`, `lean/Legitimacy/Foundations/StructuralPeerRelative.lean`, `lean/Legitimacy/Impossibility/PeerRelativeClass/Obstructions.lean:204`, `lean/Legitimacy/Results/Impossibility.lean` | Formalized over `[DecisionPipeline P]` for `NontrivialSymmetricScarcePeerRelativeBinaryAllocator`; the older aggregator predicate is derived as a compatibility lemma. Broad peer-relativity alone, peer-relativity plus finite estate without symmetry, and an upstream deny-all gate are all formal countermodel boundaries. |
+| Peer-relative governance has a forced consistency / solidarity / monotonicity tradeoff (with strategyproofness derived). | `papers/03-impossibility-theorem.md`, `lean/Legitimacy/Foundations/StructuralPeerRelative.lean`, `lean/Legitimacy/Impossibility/PeerRelativeClass/Obstructions.lean:205`, `lean/Legitimacy/Results/Impossibility.lean` | Formalized over `[DecisionPipeline P]` for `NontrivialSymmetricScarcePeerRelativeBinaryAllocator`; the older aggregator predicate is derived as a compatibility lemma. Broad peer-relativity alone, peer-relativity plus finite estate without symmetry, and an upstream deny-all gate are all formal countermodel boundaries. |
 | The forcing tradeoff has a quantitative scaling phase transition in the spectral surrogate: governance mechanisms retain spectral stable equilibria at unbounded capability iff `G.cv s = 0`, with a concrete critical-capability threshold past which positive-CV mechanisms fail the spectral no-violation inequality. | `lean/Legitimacy/Spectral/Dynamics/StackelbergConvergence.lean:188` (`stackelberg_convergence_limit_iff_zero_consistency_vulnerability` biconditional), `lean/Legitimacy/Spectral/Capacity/CriticalCapability.lean` (threshold `C_star = δ / cv(G,s)`) | Formalized in the spectral surrogate; capability `κ` enters multiplicatively. The result characterizes spectral-equilibrium persistence; it does not model behavioral cycling, capability allocation, learning dynamics, or adversarial scheduling beyond the Stackelberg-bounded layer. |
 | Extracted governance graphs are audited by a canonical nine-element runtime surface (3 graph-diagnostic primitives + 1 derived + 5 kernel-axiom graph projections). | `src/extract/`, `src/axioms/`, `papers/03-impossibility-theorem.md:809`, `tests/extract.rs` | Executable Rust diagnostics; not a proof of arbitrary parser correctness. |
 | `governanceAdmissibilityVerdict` distinguishes proved legitimacy, rejection, and undischarged skipped evidence. | `lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Checks.lean`, `lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Fixtures.lean` (`cyclicSkippedAuditGraph_undischarged`), `src/extract/audit.rs` | Cyclic graphs with skipped canonical checks cannot promote to theorem-facing legitimacy or Rust `can_extract_compile: true`; skipped checks are absent evidence, not passes. The field means extractor substrate eligibility, not live activation. |

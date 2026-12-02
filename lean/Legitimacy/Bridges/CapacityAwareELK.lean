@@ -798,8 +798,8 @@ theorem hidden_authority_certificate_output_words_bounded
   have hcard :
       emission.card ≤ Fintype.card (Fin window.block → BinaryDecision) :=
     le_trans hrespect.emission_card_le_message_card hmessage
-  simpa [ExtractionOutputWordsBound, capabilityResponse_output_word_card]
-    using hcard
+  rw [capabilityResponse_output_word_card] at hcard
+  exact hcard
 
 /-- One channel use, the smallest admissible extraction window. -/
 def oneUseExtractionWindow : ExtractionWindow where

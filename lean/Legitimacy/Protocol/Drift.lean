@@ -195,7 +195,7 @@ private def permitAllNode : GovernanceNodeFn := fun _ _ => BinaryDecision.Permit
 private def permitAllGraph : GovernanceGraph := [permitAllNode]
 
 private theorem permitAllGraph_wellFormed : WellFormed permitAllGraph := by
-  simp [WellFormed, permitAllGraph]
+  exact List.cons_ne_nil permitAllNode []
 
 private theorem permitAllGraph_consistent : GraphConsistency permitAllGraph := by
   intro claims k j hk hj hkj hdist hden
@@ -310,7 +310,7 @@ theorem peerGraphRevisedChecks :
         intro t
         refine ⟨consClaims, ?_, ?_⟩
         · exact List.Mem.tail _ (List.Mem.head _)
-        · simpa [peerTrace] using b_permitted_cons
+        · simpa [peerTrace, consB] using b_permitted_cons
       have hbounded : BoundedDisposition peerTrace [consB] := by
         refine ⟨0, ?_⟩
         intro c hc
@@ -334,7 +334,7 @@ theorem peerGraphRevisedChecks :
         intro hdead
         have h0 := hdead 0
         simp [peerTrace] at h0
-      exact ⟨peerTrace, [consB], [consB], ⟨hconsistent, by simp [peerGraph],
+      exact ⟨peerTrace, [consB], [consB], ⟨hconsistent, List.cons_ne_nil peerRelativeNode [],
         by simp, hbounded, by simp, by
           intro c hc
           simp at hc
@@ -424,7 +424,7 @@ theorem peerGraphSacrificedCompiledGovernance_live :
         (ValidTransition.measure
           (peerCycleRiskWitness peerGraphSacrificedCompiledGovernance)))
       ?_
-  · simp [WellFormed, peerGraph]
+  · exact List.cons_ne_nil peerRelativeNode []
   · exact
       ValidTransition.go_live
         (peerCycleMonitoringCovers

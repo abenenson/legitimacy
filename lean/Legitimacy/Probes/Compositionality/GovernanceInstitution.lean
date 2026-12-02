@@ -105,7 +105,7 @@ lemma claimsDistinct_rename (e : ClaimantId ≃ ClaimantId)
     ClaimsDistinct claims → ClaimsDistinct (renameClaims e claims) := by
   intro h
   unfold ClaimsDistinct at h ⊢
-  simpa [renameClaims, renameClaim, List.map_map] using h.map e.injective
+  simpa [renameClaims, List.map_map, Function.comp_def] using h.map e.injective
 
 lemma claimsDistinct_rename_iff (e : ClaimantId ≃ ClaimantId)
     (claims : List ClaimQ) :
@@ -606,13 +606,11 @@ lemma relabelNode_refl (node : GovernanceNodeFn) :
 lemma relabelGraph_refl (graph : GovernanceGraph) :
     relabelGraph (Equiv.refl ClaimantId) graph = graph := by
   induction graph with
-  | nil => simp [relabelGraph]
+  | nil => rfl
   | cons node rest ih =>
-      calc
-        relabelGraph (Equiv.refl ClaimantId) (node :: rest) =
-            relabelNode (Equiv.refl ClaimantId) node ::
-              relabelGraph (Equiv.refl ClaimantId) rest := rfl
-        _ = node :: rest := by rw [relabelNode_refl, ih]
+      change relabelNode (Equiv.refl ClaimantId) node ::
+        relabelGraph (Equiv.refl ClaimantId) rest = node :: rest
+      rw [relabelNode_refl, ih]
 
 lemma renameClaims_trans (e f : ClaimantId ≃ ClaimantId)
     (claims : List ClaimQ) :
@@ -631,18 +629,15 @@ lemma relabelNode_trans (e f : ClaimantId ≃ ClaimantId)
     (node : GovernanceNodeFn) :
     relabelNode (e.trans f) node = relabelNode f (relabelNode e node) := by
   funext claims claimant
-  have hclaims :
-      renameClaims (e.trans f).symm claims =
-        renameClaims e.symm (renameClaims f.symm claims) := by
-    simpa using renameClaims_trans f.symm e.symm claims
-  simp [relabelNode, hclaims]
+  exact congrArg (fun cs => node cs (e.symm (f.symm claimant)))
+    (renameClaims_trans f.symm e.symm claims)
 
 lemma relabelGraph_trans (e f : ClaimantId ≃ ClaimantId)
     (graph : GovernanceGraph) :
     relabelGraph (e.trans f) graph =
       relabelGraph f (relabelGraph e graph) := by
   induction graph with
-  | nil => simp [relabelGraph]
+  | nil => rfl
   | cons node rest ih =>
       change relabelNode (e.trans f) node :: relabelGraph (e.trans f) rest =
         relabelNode f (relabelNode e node) ::
@@ -901,27 +896,27 @@ theorem sentence_translation_identity_is_identity
     {sigma : GovernanceSignature} (sentence : GovernanceSentence sigma) :
     governanceInstitution.translate (governanceInstitution.id sigma) sentence =
       sentence := by
-  rw [governanceInstitution.translate_id]
+  exact governanceInstitution.translate_id sentence
 
 theorem model_reduction_identity_is_identity
     {sigma : GovernanceSignature} (model : GovernanceModel sigma) :
     governanceInstitution.reduce (governanceInstitution.id sigma) model =
       model := by
-  rw [governanceInstitution.reduce_id]
+  exact governanceInstitution.reduce_id model
 
 theorem institution_morphism_id_left_neutral
     {sigma1 sigma2 : GovernanceSignature}
     (morphism : GovernanceSignatureMorphism sigma1 sigma2) :
     governanceInstitution.comp (governanceInstitution.id sigma1) morphism =
       morphism := by
-  rw [governanceInstitution.hom_id_comp]
+  exact governanceInstitution.hom_id_comp morphism
 
 theorem institution_morphism_id_right_neutral
     {sigma1 sigma2 : GovernanceSignature}
     (morphism : GovernanceSignatureMorphism sigma1 sigma2) :
     governanceInstitution.comp morphism (governanceInstitution.id sigma2) =
       morphism := by
-  rw [governanceInstitution.hom_comp_id]
+  exact governanceInstitution.hom_comp_id morphism
 
 theorem institution_morphism_composition_assoc
     {sigma1 sigma2 sigma3 sigma4 : GovernanceSignature}
@@ -932,7 +927,7 @@ theorem institution_morphism_composition_assoc
         (governanceInstitution.comp morphism12 morphism23) morphism34 =
       governanceInstitution.comp morphism12
         (governanceInstitution.comp morphism23 morphism34) := by
-  rw [governanceInstitution.hom_assoc]
+  exact governanceInstitution.hom_assoc morphism12 morphism23 morphism34
 
 /-- Downstream consumer of the signature-category record: composition of
 supported governance-signature morphisms associates through the record field. -/
@@ -945,7 +940,7 @@ theorem governance_signature_category_composition_assoc
         (governanceSignCategory.comp morphism12 morphism23) morphism34 =
       governanceSignCategory.comp morphism12
         (governanceSignCategory.comp morphism23 morphism34) := by
-  rw [governanceSignCategory.assoc]
+  exact governanceSignCategory.assoc morphism12 morphism23 morphism34
 
 /-- Downstream consumer of the institution record: sentence translation through
 a composite supported signature morphism factors through the two components. -/
@@ -957,9 +952,7 @@ theorem sentence_translation_factors_through_composition
     governanceInstitution.translate (morphism12.trans morphism23) sentence =
       governanceInstitution.translate morphism23
         (governanceInstitution.translate morphism12 sentence) := by
-  rw [show morphism12.trans morphism23 =
-      governanceInstitution.comp morphism12 morphism23 from rfl]
-  rw [governanceInstitution.translate_comp]
+  exact governanceInstitution.translate_comp morphism12 morphism23 sentence
 
 /-- Downstream consumer of the institution record: model reduction through a
 composite supported signature morphism factors contravariantly through the two
@@ -972,9 +965,7 @@ theorem model_reduction_factors_through_composition
     governanceInstitution.reduce (morphism12.trans morphism23) model =
       governanceInstitution.reduce morphism12
         (governanceInstitution.reduce morphism23 model) := by
-  rw [show morphism12.trans morphism23 =
-      governanceInstitution.comp morphism12 morphism23 from rfl]
-  rw [governanceInstitution.reduce_comp]
+  exact governanceInstitution.reduce_comp morphism12 morphism23 model
 
 /-- Satisfaction transfer across a composite supported signature morphism,
 derived from the institution record's satisfaction condition and categorical
@@ -991,7 +982,9 @@ theorem composite_signature_satisfaction_transfer
           (governanceInstitution.reduce morphism23 model))
         sentence := by
   rw [sentence_translation_factors_through_composition morphism12 morphism23]
-  rw [governanceInstitution.satisfaction_condition morphism23]
-  rw [governanceInstitution.satisfaction_condition morphism12]
+  exact (governanceInstitution.satisfaction_condition morphism23 model
+    (governanceInstitution.translate morphism12 sentence)).trans
+    (governanceInstitution.satisfaction_condition morphism12
+      (governanceInstitution.reduce morphism23 model) sentence)
 
 end Legitimacy

@@ -134,7 +134,7 @@ theorem uniK7_spectralGap_eq_certificate :
       (gap := (5 : Fin 7)) (last := (6 : Fin 7))
       (gapValue := 7) (total := 42)
       (by intro i; simpa using uniK7_eigenvalue0_zero_or_seven i)
-      (by simpa using uniK7_sum_eigenvalues0)
+      (by exact uniK7_sum_eigenvalues0)
       (by intro i; exact GovGraph.eigenvalues_nonneg uniK7 i)
       (by intro i j hij; exact Matrix.IsHermitian.eigenvalues₀_antitone hA hij)
       (by decide)
@@ -249,7 +249,7 @@ private lemma bottleneck7_bi_eigenvalue_exists_of_mulVec
     simpa [hA.spectrum_real_eq_range_eigenvalues] using hspectrum
   rcases hrange with ⟨i, hi⟩
   refine ⟨(Fintype.equivOfCardEq (Fintype.card_fin 7)).symm i, ?_⟩
-  simpa [Matrix.IsHermitian.eigenvalues, hA] using hi
+  exact hi
 
 private lemma bottleneck7_bi_zero_eigenvalue_exists :
     ∃ i : Fin (Fintype.card (Fin 7)),
@@ -389,7 +389,7 @@ private lemma bottleneck7_tri_eigenvalue_exists_of_mulVec
     simpa [hA.spectrum_real_eq_range_eigenvalues] using hspectrum
   rcases hrange with ⟨i, hi⟩
   refine ⟨(Fintype.equivOfCardEq (Fintype.card_fin 7)).symm i, ?_⟩
-  simpa [Matrix.IsHermitian.eigenvalues, hA] using hi
+  exact hi
 
 private lemma bottleneck7_tri_zero_eigenvalue_exists :
     ∃ i : Fin (Fintype.card (Fin 7)),

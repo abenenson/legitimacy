@@ -44,7 +44,10 @@ inductive KernelAxiom where
   | corrigible
   | compositional
   | nonvacuous
-  deriving Repr, DecidableEq, Fintype
+  deriving Repr, DecidableEq
+
+set_option backward.isDefEq.respectTransparency false in
+deriving instance Fintype for KernelAxiom
 
 /-- A governance preference consists of:
 
@@ -514,7 +517,7 @@ lemma wellFormed_restrictGraph
   | nil =>
       cases hwf rfl
   | cons node rest =>
-      simp [WellFormed, restrictGraph]
+      exact List.cons_ne_nil _ _
 
 /-- An in-domain permit event is preserved verbatim by trace restriction. -/
 lemma restrictTrace_preserves_permit

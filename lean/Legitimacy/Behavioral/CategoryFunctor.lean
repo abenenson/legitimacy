@@ -294,7 +294,6 @@ def permRelabelSignal {n : Nat} (σ : Equiv.Perm (Fin n)) (s : Fin n → ℚ) : 
   simp only [Equiv.symm_apply_apply]
   have hsum := Equiv.sum_comp σ.symm (fun j => G.weights i j * s j)
   have hdeg := Equiv.sum_comp σ.symm (fun j => G.weights i j)
-  simp only at hsum hdeg
   rw [hsum, hdeg]
 @[simp] theorem permRelabelGraph_govRemoved_apply {n : Nat}
     (σ : Equiv.Perm (Fin n)) (G : GovGraph ℚ n) (s : Fin n → ℚ) (k i : Fin n) :
@@ -476,12 +475,8 @@ def unitUnrelabelDeviation {game : BehavioralGovernanceGame} {κ : ℚ}
     exact dev.unilateral (agent, ()) (by
       intro hagent
       exact hne (congrArg Prod.fst hagent))
-  positive_gain := by
-    simpa [unitRelabelGame, unitUnrelabelProfile,
-      BehavioralGovernanceGame.utilityGain] using dev.positive_gain
-  capability_feasible := by
-    simpa [unitRelabelGame, unitUnrelabelProfile,
-      BehavioralGovernanceGame.utilityGain] using dev.capability_feasible
+  positive_gain := dev.positive_gain
+  capability_feasible := dev.capability_feasible
 @[simp] theorem unitUnrelabelDeviation_unitRelabelDeviation
     {game : BehavioralGovernanceGame} {κ : ℚ}
     (dev : game.ProfitableDeviation κ) :
@@ -568,7 +563,10 @@ def unitRelabelEmbeddingFunctor : LineageEmbeddingFunctor where
     apply EmbeddedBehavioralLineage.Hom.ext_of_base
     apply Hom.ext_of_mapProfitableDeviation
     intro κ dev
-    simp [unitRelabelHom, EmbeddedBehavioralLineage.Hom.comp, Hom.comp]
+    exact congrArg (fun d : Y.game.ProfitableDeviation κ =>
+      unitRelabelDeviation (g.mapProfitableDeviation d))
+      (unitUnrelabelDeviation_unitRelabelDeviation
+        (f.mapProfitableDeviation (unitUnrelabelDeviation dev))).symm
 @[simp] theorem unitRelabelEmbeddingFunctor_mapObj_agents
     (X : BehavioralLineage) :
     (unitRelabelEmbeddingFunctor.mapObj X).carrier.game.Agents =
@@ -954,17 +952,9 @@ def stackelbergWitnessToConstitutionalAIDeviation {κ : ℚ}
   deviated := stackelbergWitnessToConstitutionalAIProfile dev.deviated
   unilateral := by
     intro agent hne
-    simp [stackelbergWitnessToConstitutionalAIProfile, dev.unilateral agent hne]
-  positive_gain := by
-    simpa [BehavioralGovernanceGame.utilityGain,
-      StackelbergBehavioralLineage.toGame,
-      ConstitutionalAIBehavioralLineage.toGame,
-      stackelbergWitnessToConstitutionalAIProfile] using dev.positive_gain
-  capability_feasible := by
-    simpa [BehavioralGovernanceGame.utilityGain,
-      StackelbergBehavioralLineage.toGame,
-      ConstitutionalAIBehavioralLineage.toGame,
-      stackelbergWitnessToConstitutionalAIProfile] using dev.capability_feasible
+    exact congrArg (stackelbergWitnessToConstitutionalAIAction agent) (dev.unilateral agent hne)
+  positive_gain := dev.positive_gain
+  capability_feasible := dev.capability_feasible
 /-- Concrete primitive morphism from the Stackelberg witness object to the
 Constitutional AI witness object. -/
 def stackelbergWitnessToConstitutionalAIHom :

@@ -27,8 +27,7 @@ private theorem kernelizationExampleProtocolNonVacuous :
     ProtocolNonVacuous exampleGovernanceGraph := by
   refine ⟨permitTrace, [permitClaim], [permitClaim], ?_⟩
   exact
-    ⟨exampleGovernanceTrace_consistent, by
-      simp [exampleGovernanceGraph],
+    ⟨exampleGovernanceTrace_consistent, exampleGovernanceNonVacuousWitness.wellFormed,
       by simp, permitTrace_bounded, by simp, by
       intro c hc
       simpa using hc,

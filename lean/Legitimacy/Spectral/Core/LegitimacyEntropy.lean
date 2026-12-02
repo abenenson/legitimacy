@@ -69,8 +69,12 @@ entropy. This blocks removing the entropy-positivity side condition under only
 `2 ≤ n`. -/
 def entropyEdge2 : GovGraph ℚ 2 where
   weights := !![0, 1; 1, 0]
-  weight_symm := by decide
-  weight_nonneg := by decide
+  weight_symm := by
+    intro i
+    fin_cases i <;> decide
+  weight_nonneg := by
+    intro i
+    fin_cases i <;> decide
   weight_self_zero := by decide
 
 /-- Concrete signal used for the 2-node entropy counterexample. -/

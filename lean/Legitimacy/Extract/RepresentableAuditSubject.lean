@@ -719,8 +719,7 @@ theorem peerRelativeNode_not_structural :
     peerRelativeEvenWeakClaims_distinct (by native_decide)
     peerRelativeEvenWeakA_weakest
   have hdeny :
-      peerRelativeNode peerRelativeEvenWeakClaims 0 = BinaryDecision.Deny := by
-    simpa [DecisionPipeline.evalNode] using hdeny_eval
+      peerRelativeNode peerRelativeEvenWeakClaims 0 = BinaryDecision.Deny := hdeny_eval
   rw [peerRelativeNode_permits_even_weakest] at hdeny
   exact BinaryDecision.noConfusion hdeny
 
@@ -834,11 +833,9 @@ def representedPeer :
 
 theorem representedPeer_repr_eq :
     RepresentableAuditSubject.repr representedPeer =
-      [weakestWithStrongerPeerNode] := by
-  simp [RepresentableAuditSubject.repr, representedPeer,
-    representedPeerSubject, representedPeerSource,
-    RepresentableSource.toGovernanceGraph,
-    weakestWithStrongerPeerRepresentableNode_toGovernanceNode]
+      [weakestWithStrongerPeerNode] :=
+  congrArg (fun node => [node])
+    weakestWithStrongerPeerRepresentableNode_toGovernanceNode
 
 theorem representedPeer_decision_equivalent :
     DecisionSystem.Equivalent

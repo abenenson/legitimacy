@@ -201,8 +201,7 @@ noncomputable def publicSpinePremiseInhabitation :
   semanticBridgeApplication :=
     semanticKernel_iff_runtime_diagnostic_spectral_layers
       exampleGovernanceKernelData
-  threeValuedApplication := by
-    simpa only using three_valued_composition_inadmissibility
+  threeValuedApplication := three_valued_composition_inadmissibility
   multiPrincipalApplication := majorityQuorumRule_fails_arrow_triple
   scheduleApplication := by
     apply stateful_agent_schedule_safety publicSpineSchedule
@@ -214,7 +213,8 @@ noncomputable def publicSpinePremiseInhabitation :
     · exact
         KernelGovernedTrajectory.asStatefulAgentSchedule_covered
           exampleGovernanceTrajectory
-    · simp
+    · exact (exampleGovernanceTrajectory.reachableUnderSchedule_asStatefulAgentSchedule 0 _).trans
+        (Nat.zero_add _)
 
 /-- Public umbrella whose transitive axiom footprint and concrete applications
 cover every unique Lean anchor in the README theorem-spine tables. -/

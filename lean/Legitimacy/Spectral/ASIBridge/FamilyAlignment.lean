@@ -648,8 +648,7 @@ noncomputable def uniK7FamilyKernelData :
 
 def uniK7FamilyGovernanceNonVacuousWitness :
     NonVacuousWitness uniK7FamilyGovernanceGraph permitTrace where
-  wellFormed := by
-    simp [uniK7FamilyGovernanceGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp
@@ -710,7 +709,7 @@ theorem uniK7FamilyKernelData_spectralCarrierRepresentsGraph :
   canonicalProfileRecovery := by
     intro representative _hsize hclass i
     have hspectral :
-        ∀ i : Fin uniK7FamilyGovernedSystem.graph.weightedSize,
+        ∀ i : Fin 7,
           spectralCarrierDecision uniK7 sig7 i = BinaryDecision.Permit := by
       native_decide
     calc
@@ -850,8 +849,7 @@ noncomputable def uniK9FamilyKernelData :
 
 def uniK9FamilyGovernanceNonVacuousWitness :
     NonVacuousWitness uniK9FamilyGovernanceGraph permitTrace where
-  wellFormed := by
-    simp [uniK9FamilyGovernanceGraph, WellFormed]
+  wellFormed := List.cons_ne_nil _ _
   governedClaims := [permitClaim]
   governed_nonempty := by
     simp
@@ -912,7 +910,7 @@ theorem uniK9FamilyKernelData_spectralCarrierRepresentsGraph :
   canonicalProfileRecovery := by
     intro representative _hsize hclass i
     have hspectral :
-        ∀ i : Fin uniK9FamilyGovernedSystem.graph.weightedSize,
+        ∀ i : Fin 9,
           spectralCarrierDecision uniK9 sig9 i = BinaryDecision.Permit := by
       native_decide
     calc

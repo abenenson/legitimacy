@@ -10,7 +10,7 @@ import Mathlib.Analysis.InnerProductSpace.Semisimple
 import Mathlib.Analysis.InnerProductSpace.Spectrum
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Matrix.Spectrum
-import Mathlib.Analysis.Normed.Operator.Compact
+import Mathlib.Analysis.Normed.Operator.Compact.Basic
 import Mathlib.Analysis.Normed.Operator.Banach
 import Mathlib.LinearAlgebra.Eigenspace.Minpoly
 import CompactSpectral.Analysis.InnerProductSpace.CompactSelfAdjoint.OpNormEigenvalue
@@ -202,10 +202,9 @@ theorem cvOp_eq_gap_of_operatorSpectralGapPredicate
       _ = inner ℝ (K.starProjection x) (sig.T (K.starProjection y)) := hsymm
       _ = inner ℝ x (sig.T (K.starProjection y)) := hsplit_x.symm
       _ = inner ℝ x (A y) := rfl
-  have hA_compact : IsCompactOperator (A : sig.E → sig.E) := by
-    simpa [A, ContinuousLinearMap.comp_apply] using
-      sig.isCompact.comp_clm K.starProjection
-  haveI : Nontrivial sig.E :=
+  have hA_compact : IsCompactOperator (A : sig.E → sig.E) :=
+    sig.isCompact.comp_clm K.starProjection
+  have : Nontrivial sig.E :=
     nontrivial_of_ne sig.v_top 0 sig.v_top_ne
   obtain ⟨μ, y, hy_eig, hμ_norm⟩ :=
     CompactSelfAdjoint.exists_hasEigenvector_norm_eq_opNorm_of_isCompactOperator_of_isSelfAdjoint
@@ -352,7 +351,7 @@ theorem twoStateCountingKernelCLM_v_top (g : ℚ) (hg : 0 < g) :
     have hden : (1 : ℝ) + (g : ℝ) ≠ 0 := by
       positivity
     field_simp [hden]
-    try ring
+  exact add_comm _ _
 
 theorem twoStateCountingKernel_gap_pos (g : ℚ) (hg : 0 < g) :
     0 < 2 * (g : ℝ) / (1 + (g : ℝ)) := by
@@ -476,8 +475,7 @@ theorem twoStateCountingKernel_operatorSpectralGapPredicate
     intro l hl hl_ne_one
     have hl_set :
         l ∈ countingSpectralKernelOperatorEigenvalueSet g :=
-      mem_countingSpectralKernelOperatorEigenvalueSet_of_mem_spectrum
-        (by simpa [twoStateCountingKernelContinuousSignature] using hl)
+      mem_countingSpectralKernelOperatorEigenvalueSet_of_mem_spectrum hl
     rw [countingSpectralKernel_operator_eigenvalues g hg] at hl_set
     rcases hl_set with hl_one | hl_nontrivial
     · exact False.elim (hl_ne_one hl_one)
@@ -486,13 +484,12 @@ theorem twoStateCountingKernel_operatorSpectralGapPredicate
       rw [twoStateCountingKernel_one_sub_gap_eq_nontrivialEigenvalue g hg]
   refine
     { top_mem := twoStateCountingKernel_top_mem_spectrum g hg
-      v_gap := by
-        simpa [twoStateCountingKernelContinuousSignature] using
-          twoStateCountingKernel_gap_witness g hg
+      v_gap := twoStateCountingKernel_gap_witness g hg
       no_orthogonal_top := ?_
       upper_bound := hupper
       abs_bound := ?_ }
   · intro v hv_ne hv_orth hv_top
+    change EuclideanSpace ℝ Bool at v
     have hden : (1 : ℝ) + (g : ℝ) ≠ 0 := by positivity
     have hfalse := congrFun (congrArg WithLp.ofLp hv_top) false
     have htrue := congrFun (congrArg WithLp.ofLp hv_top) true
@@ -501,7 +498,7 @@ theorem twoStateCountingKernel_operatorSpectralGapPredicate
       have hv_orth' :
           inner ℝ (WithLp.toLp 2 v.ofLp)
               (WithLp.toLp 2 (fun _ : Bool => (1 : ℝ))) = 0 := by
-        simpa [WithLp.toLp_ofLp, twoStateCountingKernelContinuousSignature] using hv_orth
+        exact hv_orth
       calc
         v.ofLp false + v.ofLp true =
             dotProduct (fun _ : Bool => (1 : ℝ)) (star v.ofLp) := by
@@ -542,8 +539,7 @@ theorem twoStateCountingKernel_operatorSpectralGapPredicate
   · intro l hl hl_ne_one
     have hl_set :
         l ∈ countingSpectralKernelOperatorEigenvalueSet g :=
-      mem_countingSpectralKernelOperatorEigenvalueSet_of_mem_spectrum
-        (by simpa [twoStateCountingKernelContinuousSignature] using hl)
+      mem_countingSpectralKernelOperatorEigenvalueSet_of_mem_spectrum hl
     rw [countingSpectralKernel_operator_eigenvalues g hg] at hl_set
     rcases hl_set with hl_one | hl_nontrivial
     · exact False.elim (hl_ne_one hl_one)
@@ -718,7 +714,7 @@ theorem ouTruncated_gap_witness (N : ℕ) (hN : 1 < N) (t : ℝ) :
         intro x _
         by_cases hx0 : x = ouTopIndex N hN <;>
           by_cases hx1 : x = ouGapIndex N hN <;>
-            simp [Pi.single_apply, hx0, hx1, hne, Ne.symm hne]
+            simp [hx0, hx1, hne, Ne.symm hne]
   · have hgap := ouTruncatedCLM_gap_single N hN t
     simpa using hgap
 
@@ -785,22 +781,16 @@ theorem operatorSpectralGapPredicate_ouTruncatedSignature
     (N : ℕ) (hN : 1 < N) (t : ℝ) (ht : 0 < t) :
     OperatorSpectralGapPredicate (ouTruncatedSignature N hN t ht) := by
   refine
-    { top_mem := by
-        simpa [ouTruncatedSignature] using ouTruncated_top_mem_spectrum N hN t
-      v_gap := by
-        simpa [ouTruncatedSignature] using ouTruncated_gap_witness N hN t
-      no_orthogonal_top := by
-        simpa [ouTruncatedSignature] using
-          ouTruncatedCLM_no_orthogonal_top N hN t ht
+    { top_mem := ouTruncated_top_mem_spectrum N hN t
+      v_gap := ouTruncated_gap_witness N hN t
+      no_orthogonal_top := ouTruncatedCLM_no_orthogonal_top N hN t ht
       upper_bound := ?_
       abs_bound := ?_ }
   · intro l hl hl_ne_one
-    have hle := ouTruncated_spectral_value_le_exp_neg_t N hN t ht
-      (by simpa [ouTruncatedSignature] using hl) hl_ne_one
+    have hle := ouTruncated_spectral_value_le_exp_neg_t N hN t ht hl hl_ne_one
     simpa [ouTruncatedSignature] using hle
   · intro l hl hl_ne_one
-    have hl' : l ∈ spectrum ℝ (ouTruncatedCLM N t) := by
-      simpa [ouTruncatedSignature] using hl
+    have hl' : l ∈ spectrum ℝ (ouTruncatedCLM N t) := hl
     rw [ouTruncatedCLM_spectrum_eq_range] at hl'
     rcases hl' with ⟨k, rfl⟩
     have hle :
@@ -888,8 +878,7 @@ theorem boolIdentity_not_operatorSpectralGapPredicate
   intro hgap
   rcases hgap with ⟨_, hvgap, _, _, _⟩
   rcases hvgap with ⟨v, hv_ne, _hv_orth, hv_gap⟩
-  have hv_eq : v = (1 - γ) • v := by
-    simpa [boolIdentityContinuousSignature] using hv_gap
+  have hv_eq : v = (1 - γ) • v := hv_gap
   apply hv_ne
   apply (WithLp.ofLp_eq_zero 2).mp
   funext x

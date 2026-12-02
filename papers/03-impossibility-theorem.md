@@ -861,6 +861,8 @@ The impossibility theorem makes the compiler's diagnostic layers non-optional. A
 - Lean 4 is pinned by `lean/lean-toolchain` (`leanprover/lean4:v4.29.1`) and the Lake configuration in `lean/lakefile.lean` and `lean/lake-manifest.json`, including Mathlib `v4.29.1`.
 - Rust crate metadata is recorded in `Cargo.toml`, and dependency resolution is locked by `Cargo.lock`. The verification code anchor does not include `rust-toolchain.toml` or `rust-toolchain`; reviewers should use a stable Rust toolchain supporting edition 2024 unless a later artifact release adds an explicit Rust pin.
 
+For a different revision, use the toolchain and dependency lock recorded in that checkout. [Build dependencies](../docs/operational-gates.md#build-dependencies)
+
 **Replication path**:
 1. Clone the repository and check out the tagged release commit.
 2. Run `cd lean && lake build Legitimacy` to verify the Lean theorem stack.

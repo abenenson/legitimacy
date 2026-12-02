@@ -393,7 +393,7 @@ acceptance cuts, so it is threshold-structured. -/
 theorem nonPeerRelative_is_threshold
     (G : GovernanceGraph) (hnpr : G.IsNonPeerRelative) (hmon : GraphMonotonicity G) :
     ThresholdStructured G := by
-  refine ⟨fun k s => ∃ hs : 0 < s, G.localDecision k s hs = BinaryDecision.Permit, ?_, ?_⟩
+  refine ⟨fun k => {s | ∃ hs : 0 < s, G.localDecision k s hs = BinaryDecision.Permit}, ?_, ?_⟩
   · intro k s t hs hst hsAccept
     rcases hsAccept with ⟨hs', hperm⟩
     exact ⟨lt_of_lt_of_le hs hst,

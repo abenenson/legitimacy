@@ -43,8 +43,7 @@ private def peerRelativeConsistencyWitnessClaims : List ClaimQ :=
   [peerRelativeConsistencyWitnessA, peerRelativeConsistencyWitnessB,
     peerRelativeConsistencyWitnessC, peerRelativeConsistencyWitnessD]
 
--- native_decide: finite canonical claim-profile membership, strength lookup,
--- and literal node-decision checks for the peer-relative witnesses.
+-- Kernel reduction checks the exact rational arithmetic on these finite claim profiles.
 
 /-- The canonical median-style peer-relative node is one instance of the
 abstract peer-relative-node predicate: Bob's own strength is unchanged, while
@@ -53,10 +52,9 @@ theorem peerRelativeNode_isPeerRelative :
     IsPeerRelativeNode peerRelativeNode := by
   refine ⟨peerRelativeWitnessClaims, peerRelativeWitnessClaims', 1, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
-  -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-  · native_decide
-  · native_decide
-  · native_decide
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
   · unfold ClaimsDistinct peerRelativeWitnessClaims peerRelativeWitnessA
       peerRelativeWitnessB peerRelativeWitnessC
     show ([0, 1, 2] : List Nat).Nodup
@@ -65,9 +63,8 @@ theorem peerRelativeNode_isPeerRelative :
       peerRelativeWitnessB peerRelativeWitnessC
     show ([0, 1, 2] : List Nat).Nodup
     decide
-  -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-  · native_decide
-  · native_decide
+  · decide +kernel
+  · decide +kernel
 
 /-- The canonical median-style peer-relative gate is a peer-relative aggregator:
 raising Alice's claim flips Bob from Permit to Deny while Bob's own strength is
@@ -78,10 +75,9 @@ theorem peerRelativeNode_isPeerRelativeAggregator :
   · refine ⟨peerRelativeWitnessClaims, 0, 1, (3 / 4), by norm_num, ?_,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · decide
-    -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-    · native_decide
-    · native_decide
-    · native_decide
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
     · unfold ClaimsDistinct peerRelativeWitnessClaims peerRelativeWitnessA
         peerRelativeWitnessB peerRelativeWitnessC
       show ([0, 1, 2] : List Nat).Nodup
@@ -107,23 +103,22 @@ theorem peerRelativeNode_isPeerRelativeAggregator :
                   exact absurd hid (by decide)
               | tail _ hnil =>
                   exact absurd hnil List.not_mem_nil
-    -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-    · native_decide
-    · native_decide
-    · native_decide
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
   · refine ⟨peerRelativeConsistencyWitnessClaims, 0, 1, ?_, ?_, ?_, ?_,
       ?_, ?_, ?_⟩
     · decide
-    · native_decide
-    · native_decide
+    · decide +kernel
+    · decide +kernel
     · unfold ClaimsDistinct peerRelativeConsistencyWitnessClaims
         peerRelativeConsistencyWitnessA peerRelativeConsistencyWitnessB
         peerRelativeConsistencyWitnessC peerRelativeConsistencyWitnessD
       show ([0, 1, 2, 3] : List Nat).Nodup
       decide
-    · native_decide
-    · native_decide
-    · native_decide
+    · decide +kernel
+    · decide +kernel
+    · decide +kernel
 
 /-- A non-peer-relative consistency-route node: claimant `0` is always denied,
 claimant `1` is permitted only on three-claimant profiles, and all other
@@ -155,17 +150,16 @@ def lengthThreeSurvivorNode_hasConsistencyViolationWitness :
   denied := 0
   survivor := 1
   distinct_claimants := by decide
-  -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-  denied_in_claims := by native_decide
-  survivor_in_claims := by native_decide
+  denied_in_claims := by decide +kernel
+  survivor_in_claims := by decide +kernel
   claims_distinct := by
     unfold ClaimsDistinct lengthThreeWitnessClaims lengthThreeWitnessA
       lengthThreeWitnessB lengthThreeWitnessC
     show ([0, 1, 2] : List Nat).Nodup
     decide
-  denied_decision := by native_decide
-  survivor_permitted := by native_decide
-  survivor_denied_after_removal := by native_decide
+  denied_decision := by decide +kernel
+  survivor_permitted := by decide +kernel
+  survivor_denied_after_removal := by decide +kernel
 
 private lemma lengthThreeSurvivorNode_strengthen_eval
     (claims : List ClaimQ) (k j : ClaimantId) (s' : ℚ) (hs' : 0 < s') :
@@ -227,10 +221,9 @@ def thresholdDisplacementNode_hasMonotonicityViolationWitness :
   strengthened_strength := 3 / 4
   strengthened_strength_pos := by norm_num
   distinct_claimants := by decide
-  -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-  strengthened_in_claims := by native_decide
-  affected_in_claims := by native_decide
-  affected_in_strengthened := by native_decide
+  strengthened_in_claims := by decide +kernel
+  affected_in_claims := by decide +kernel
+  affected_in_strengthened := by decide +kernel
   claims_distinct := by
     unfold ClaimsDistinct thresholdDisplacementWitnessClaims
       thresholdDisplacementWitnessA thresholdDisplacementWitnessB
@@ -261,10 +254,9 @@ def thresholdDisplacementNode_hasMonotonicityViolationWitness :
                 exact absurd hid (by decide)
             | tail _ hnil =>
                 exact absurd hnil List.not_mem_nil
-  -- native_decide: finite concrete claim-profile, witness-membership, and diagnostic checks.
-  affected_strength_preserved := by native_decide
-  affected_permitted := by native_decide
-  affected_denied_after_strengthening := by native_decide
+  affected_strength_preserved := by decide +kernel
+  affected_permitted := by decide +kernel
+  affected_denied_after_strengthening := by decide +kernel
 
 private lemma thresholdDisplacementNode_denied_only_affected
     {claims : List ClaimQ} {k : ClaimantId}

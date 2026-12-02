@@ -257,7 +257,7 @@ theorem GovGraph.perturbation_spectral_bound_pointwise (G : GovGraph ℚ n)
 private lemma lap_term_eq (G : GovGraph F n) (x : Fin n → F) (i j : Fin n) :
     x i * G.laplacian i j * x j =
     (if i = j then G.deg i * x i ^ 2 else 0) - G.W i j * x i * x j := by
-  simp only [GovGraph.laplacian, GovGraph.degMatrix, GovGraph.deg, sub_apply, diagonal_apply]
+  simp only [GovGraph.laplacian, GovGraph.degMatrix, Matrix.sub_apply, diagonal_apply]
   by_cases hij : i = j
   · subst hij; simp; ring
   · simp only [hij, ite_false]; ring
@@ -314,7 +314,7 @@ theorem GovGraph.laplacian_psd (G : GovGraph F n) (x : Fin n → F) :
 private lemma lap_term_R (G : GovGraph ℚ n) (x : Fin n → ℝ) (i j : Fin n) :
     x i * (↑(G.laplacian i j) : ℝ) * x j =
     (if i = j then (↑(G.deg i) : ℝ) * x i ^ 2 else 0) - (↑(G.W i j) : ℝ) * x i * x j := by
-  simp only [GovGraph.laplacian, GovGraph.degMatrix, GovGraph.deg, sub_apply, diagonal_apply]
+  simp only [GovGraph.laplacian, GovGraph.degMatrix, Matrix.sub_apply, diagonal_apply]
   by_cases hij : i = j
   · subst hij; push_cast; simp; ring
   · simp only [hij, ite_false]; push_cast; ring

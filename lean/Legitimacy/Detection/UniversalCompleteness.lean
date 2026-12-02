@@ -86,7 +86,7 @@ theorem detectionSoundOn_allGovernanceGraphs :
 
 /-- The single-node class from the probe brief. -/
 def SingleNodeGraphs : Set GovernanceGraph :=
-  fun graph => ∃ node : GovernanceNodeFn, graph = [node]
+  {graph | ∃ node : GovernanceNodeFn, graph = [node]}
 
 /-- The single-node class is nonempty. -/
 theorem singleNodeGraphs_nonempty :
@@ -111,7 +111,7 @@ theorem detectionCompleteOn_singleNodeGraphs :
 /-- The profile-blind class from the probe brief, formalized by the existing
 claimant-constant predicate. -/
 def ProfileBlindGraphs : Set GovernanceGraph :=
-  fun graph => ClaimantConstant graph
+  {graph | ClaimantConstant graph}
 
 /-- The profile-blind class is nonempty. -/
 theorem profileBlindGraphs_nonempty :
@@ -531,7 +531,7 @@ theorem profileDodgeStrategyproofness_detector_misses (profileSet : Finset (List
 /-- The structural class on which the representative detector is complete:
 the canonical single-stage peer-relative graph. -/
 def CanonicalPeerRelativeGraphs : Set GovernanceGraph :=
-  fun graph => graph = peerGraph
+  {graph | graph = peerGraph}
 
 theorem canonicalPeerRelativeGraphs_nonempty :
     ∃ graph : GovernanceGraph, graph ∈ CanonicalPeerRelativeGraphs := by
@@ -956,7 +956,7 @@ theorem enumerativeDetector_sound_complete_on_canonicalPeerRelativeGraphs :
         enumerativeDetector graph failure = true ↔
           failure.realFailure graph := by
   intro graph hgraph failure
-  subst graph
+  obtain rfl : graph = peerGraph := hgraph
   cases failure
   · constructor
     · intro hdetector

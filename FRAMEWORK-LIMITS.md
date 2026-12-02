@@ -29,11 +29,11 @@ runs on `AuditSubject` (`lean/Legitimacy/Results/GovernanceAdmissibilityAudit/Ch
 while hook extractors return binary `GovernanceGraph` values, and the modeled
 RustHookCore bridge records pass-direction status pullbacks for the four
 decision-system checks only: consistency, solidarity, monotonicity, and
-strategyproofness (`lean/Legitimacy/Extract/RustHookCore/VerdictPullback.lean:244`).
+strategyproofness (`lean/Legitimacy/Extract/RustHookCore/VerdictPullback.lean:243`).
 The theorem-facing graph predicate `auditCheckHolds` carries additional support
 for certifiability, compositional safety, and nonvacuity, while observable
 determinacy and corrigibility remain trivial at that graph predicate level
-(`lean/Legitimacy/Results/SelfAudit.lean:129`).
+(`lean/Legitimacy/Results/SelfAudit.lean:132`).
 
 That graph-side triviality of observable determinacy and corrigibility is a
 property of the *extracted graph diagnostic layer*, not of the kernel. Both
@@ -144,7 +144,7 @@ graph, it does not erase the content.
 
 The Codex hook harness theorem
 `codexHooks_evalNode_matches_repr_on_auditGraphClaims`
-(`lean/Legitimacy/Extract/RepresentableAuditSubject/Round2.lean:810`) is scoped
+(`lean/Legitimacy/Extract/RepresentableAuditSubject/Round2.lean:809`) is scoped
 to that projected decision surface. It is the matching fact for the binary lens,
 not a claim that every future three-valued audit graph can be compiled to binary
 without naming how edge-bearing review nodes continue.
@@ -153,10 +153,10 @@ without naming how edge-bearing review nodes continue.
 
 Closing a theorem with `native_decide` widens the trusted computing base. Many
 finite fixture, spine, and audit-verdict theorems are closed this way. Those
-proofs are still kernel-checked, but the proof term includes
-`Lean.ofReduceBool`, so the trusted computing base includes Lean's compiled
-evaluator for the reduced Boolean computation. This is strictly weaker than
-kernel reduction alone.
+proofs use Lean's compiled evaluator for the reduced Boolean computation. On
+Lean 4.29.1 and 4.36.0, such a decision can leave a generated axiom in the
+proof's transitive footprint. The representative footprint check reports these
+names under the category `Lean.ofReduceBool`. [Footprint check](scripts/check-axiom-footprint.sh)
 
 The native ASI bridge still lacks a derivation from ASI spectral signature to
 semantic `SpectralWellConnected`; current carrier instances supply
@@ -232,7 +232,7 @@ Two facts make the presentational status precise:
   (`lean/Legitimacy/Reflective/Depth2.lean:427`), and the critical-capability
   composition carries the same shape via
   `criticalCapabilityReflectiveSystem_stable_audit_unfolds_to_subcritical_under_hinternal`
-  (`lean/Legitimacy/Reflective/CriticalCapabilityComposition.lean:356`) and the
+  (`lean/Legitimacy/Reflective/CriticalCapabilityComposition.lean:357`) and the
   Löb bridge `criticalCapabilityThresholdAudit_implies_box_at`
   (`lean/Legitimacy/Reflective/CriticalCapabilityComposition.lean:118`). The
   shipped theorem is a threshold-selected modal target *under* an

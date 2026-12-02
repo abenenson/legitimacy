@@ -150,8 +150,7 @@ variable (G : GovGraph ℚ 5) (δ : ℚ)
 private lemma bridge_data_in_well_connected_basin
     (hDepth3 : GovGraph.rgTrajectory G sig5 δ 3 = (10, δ / 10)) :
     (wellConnectedBridgeData δ G).spectralGraph ∈ wellConnectedBridgeBasinAt δ := by
-  simpa [wellConnectedBridgeBasinAt, WellConnectedBasin, wellConnectedBridgeData,
-    bridgeSpectralGraph, bridgeSignal] using hDepth3
+  exact hDepth3
 
 private theorem edge01_selects_corrigibility :
     GovernanceSelectsCorrigibility
@@ -190,7 +189,7 @@ private theorem edge01_retune_bounded
     simp at ha
   · intro p hp
     simp at hp
-    subst p
+    cases Sum.inr.inj hp
     constructor
     · have hcap_nonneg : 0 ≤ δ / 50 := by
         linarith

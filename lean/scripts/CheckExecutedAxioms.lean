@@ -17,10 +17,10 @@ run_cmd do
   let env ← getEnv
   let some target := env.getModuleIdx? `Legitimacy.Protocol.ExecutedComposition
     | throwError "executed composition module was not imported"
-  let mut checked := 0
-  let mut definitions := 0
-  let mut opaques := 0
-  let mut constants := 0
+  let mut checked : Nat := 0
+  let mut definitions : Nat := 0
+  let mut opaques : Nat := 0
+  let mut constants : Nat := 0
   for (name, info) in env.constants.toList do
     if env.getModuleIdxFor? name == some target then
       constants := constants + 1

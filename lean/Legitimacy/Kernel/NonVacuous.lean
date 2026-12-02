@@ -114,9 +114,7 @@ private def denyAllState : GovernanceState where
 private theorem denyAllState_denies
     (claims : List ClaimQ) (k : ClaimantId) :
     denyAllState.decide claims k = GovernanceOutcome.deny := by
-  simp [GovernanceState.decide, denyAllState]
-  intro _
-  simp [outcomeGraphDecide, denyNode]
+  simp [GovernanceState.decide, denyAllState, outcomeGraphDecide, denyNode]
 
 /-- Deny-all decisions are tagged by the fixed deny-all certificate policy. -/
 inductive DenyAllWitness where

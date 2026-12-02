@@ -68,25 +68,17 @@ lemma IsPeerRelativeAggregator.isPeerRelativeNode :
   rcases hn.1 with
     ⟨claims, k, j, s', hs', _hkj, _hk, hj, hj', hdist, hdist', _hle,
       hsame, hpermit, hdeny⟩
+  change node claims j = BinaryDecision.Permit at hpermit
+  change node (strengthenClaim k s' hs' claims) j = BinaryDecision.Deny at hdeny
   refine ⟨claims, strengthenClaim k s' hs' claims, j, ?_, hj, hj',
     hdist, hdist', hsame, ?_⟩
   · intro heq
-    have hpermit' : node claims j = BinaryDecision.Permit := by
-      simpa [BinaryDecisionPipeline.evalNode] using hpermit
-    have hdeny' :
-        node (strengthenClaim k s' hs' claims) j = BinaryDecision.Deny := by
-      simpa [BinaryDecisionPipeline.evalNode] using hdeny
     have hnodeeq :
         node claims j = node (strengthenClaim k s' hs' claims) j :=
       congrArg (fun xs => node xs j) heq
-    rw [hpermit', hdeny'] at hnodeeq
+    rw [hpermit, hdeny] at hnodeeq
     exact BinaryDecision.noConfusion hnodeeq
-  · have hpermit' : node claims j = BinaryDecision.Permit := by
-      simpa [BinaryDecisionPipeline.evalNode] using hpermit
-    have hdeny' :
-        node (strengthenClaim k s' hs' claims) j = BinaryDecision.Deny := by
-      simpa [BinaryDecisionPipeline.evalNode] using hdeny
-    rw [hpermit', hdeny']
+  · rw [hpermit, hdeny]
     intro h
     exact BinaryDecision.noConfusion h
 
