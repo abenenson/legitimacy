@@ -27,8 +27,8 @@ run_lane() {
   local rc=0
 
   "$BIN" --target "$target" "$ROOT/$source_path" >"$out_file" || rc=$?
-  if [[ "$rc" -eq 0 ]]; then
-    echo "ERROR: $target was expected to reject but exited 0" >&2
+  if [[ "$rc" -ne 1 ]]; then
+    echo "ERROR: $target was expected to return rejection status 1 but exited $rc" >&2
     return 1
   fi
 
@@ -59,8 +59,11 @@ reason = bundle.get("verdict", {}).get("reason", {})
 kind = bundle.get("verdict", {}).get("kind")
 diagnostic = reason.get("diagnostic")
 code = reason.get("code")
-if bundle.get("target") != target or kind != "rejected" or not diagnostic or not code:
+if bundle.get("target") != target or kind != "rejected":
     raise SystemExit(f"{target}: expected structured rejection JSON in {out_file}")
+expected_code = target.replace("-", "_") + "_monotonicity_rejected"
+if diagnostic != "graph monotonicity" or code != expected_code:
+    raise SystemExit(f"{target}: unexpected rejection diagnostic {diagnostic!r} or code {code!r}")
 
 lean = bundle.get("lean", {})
 if lean.get("theorem_applicability") != "matches_committed_fixture":
@@ -69,6 +72,19 @@ if lean.get("theorem_class") != expected_theorem_class:
     raise SystemExit(f"{target}: theorem_class drifted: {lean.get('theorem_class')!r}")
 if lean.get("monotonicity_theorem") != expected_monotonicity_theorem:
     raise SystemExit(f"{target}: monotonicity_theorem drifted: {lean.get('monotonicity_theorem')!r}")
+
+if "repaired_alternative" not in bundle or bundle["repaired_alternative"] is not None:
+    raise SystemExit(f"{target}: expected a null repaired_alternative")
+if target == "codex-cli":
+    expected_repair = {
+        "monotonicity_pass_theorem": "codexHarness_repaired_monotonicity_passes",
+        "undischarged_check": "graph observable determinacy",
+        "aggregate_verdict_theorem": "codexHarness_stage4_repaired_observable_undischarged",
+    }
+    if bundle.get("repair_evidence") != expected_repair:
+        raise SystemExit(f"{target}: scoped repair evidence drifted")
+elif "repair_evidence" in bundle:
+    raise SystemExit(f"{target}: unexpected repair evidence")
 
 provenance = bundle.get("provenance", {})
 if provenance.get("extracted_graph_sha256") != expected_graph_hash:

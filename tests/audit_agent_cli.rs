@@ -9,6 +9,8 @@ use std::{
 
 #[path = "audit_agent_cli/lean_fixture_text.rs"]
 mod lean_fixture_text;
+#[path = "audit_agent_cli/verdict_evidence.rs"]
+mod verdict_evidence;
 use lean_fixture_text::assert_audit_agent_graph_text_matches_lean_fixture_constant;
 
 fn theorem_options() -> ExtractionOptions {
@@ -106,9 +108,10 @@ fn audit_agent_bundle(target: &str, source_path: &str) -> Value {
         .args(["--target", target, source_path])
         .output()
         .unwrap();
-    assert!(
-        !output.status.success(),
-        "rejected audit-agent verdict should exit non-zero: {output:?}"
+    assert_eq!(
+        output.status.code(),
+        Some(1),
+        "expected a completed audit with a rejected diagnostic: {output:?}"
     );
     serde_json::from_slice(&output.stdout).unwrap()
 }
@@ -153,6 +156,19 @@ fn assert_committed_fixture_theorems_apply(bundle: &Value) {
         bundle["lean"].get("divergence").is_none(),
         "canonical fixture bundles should not emit lean.divergence"
     );
+    assert_eq!(bundle.get("repaired_alternative"), Some(&Value::Null));
+    if bundle["target"] == "codex-cli" {
+        assert_eq!(
+            bundle["repair_evidence"],
+            serde_json::json!({
+                "monotonicity_pass_theorem": "codexHarness_repaired_monotonicity_passes",
+                "undischarged_check": "graph observable determinacy",
+                "aggregate_verdict_theorem": "codexHarness_stage4_repaired_observable_undischarged",
+            })
+        );
+    } else {
+        assert!(bundle.get("repair_evidence").is_none());
+    }
 }
 
 fn assert_divergent_extraction_is_diagnostic_only(
@@ -174,6 +190,7 @@ fn assert_divergent_extraction_is_diagnostic_only(
         bundle["repaired_alternative"].is_null(),
         "a fixture-specific repair theorem must not be attached to a different graph"
     );
+    assert!(bundle.get("repair_evidence").is_none());
     let actual_hash = extracted_graph_hash(source_path.to_str().unwrap());
     let expected_hash = extracted_graph_hash(committed_source_path);
     let actual_nodes = bundle["extracted_governance_graph"]["nodes"]
@@ -809,12 +826,12 @@ fn audit_agent_extract_mode_refuses_missing_source_path_with_reason_code() {
         .output()
         .unwrap();
 
-    assert!(
-        !output.status.success(),
-        "missing source path should fail closed in extract mode"
-    );
+    assert_eq!(output.status.code(), Some(2));
     let bundle: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(bundle["reason_code"], "missing_source_path");
+    assert_eq!(bundle["verdict"]["kind"], "rejected");
+    assert!(bundle["message"].is_string());
+    assert!(bundle.get("diagnostics").is_none());
 }
 
 #[test]
@@ -830,10 +847,7 @@ fn audit_agent_replay_mode_rejects_source_path() {
         .output()
         .unwrap();
 
-    assert!(
-        !output.status.success(),
-        "replay mode should reject a source path"
-    );
+    assert_eq!(output.status.code(), Some(2));
     let bundle: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(bundle["reason_code"], "source_path_for_replay_mode");
 }
@@ -845,10 +859,7 @@ fn audit_agent_refuses_unknown_target_with_reason_code() {
         .output()
         .unwrap();
 
-    assert!(
-        !output.status.success(),
-        "unknown target should fail closed"
-    );
+    assert_eq!(output.status.code(), Some(2));
     let bundle: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(bundle["reason_code"], "unknown_target");
 }
@@ -878,6 +889,8 @@ fn divergent_extraction_that_compiles_does_not_require_a_phantom_sacrifice() {
         .output()
         .unwrap();
     let bundle: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(bundle["verdict"]["kind"], "admissible");
     assert_eq!(bundle["activation_verdict"]["kind"], "admissible");
     assert_eq!(
         bundle["activation_gate"]["state"],

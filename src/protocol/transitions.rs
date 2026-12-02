@@ -492,7 +492,7 @@ fn evaluate_graph(
             axiom,
             counterexample,
         } = verdict
-            && let Some(property) = property_for_axiom(axiom)
+            && let Some(property) = GovernanceProperty::from_graph_axiom(axiom)
         {
             violations.insert(
                 property.as_str(),
@@ -562,21 +562,6 @@ fn graph_fields(claims: &[GovernanceClaim]) -> BTreeSet<String> {
         fields.extend(claim.metrics.keys().cloned());
     }
     fields
-}
-
-fn property_for_axiom(axiom: &str) -> Option<GovernanceProperty> {
-    match axiom {
-        "graph consistency" => Some(GovernanceProperty::Consistency),
-        "graph solidarity" => Some(GovernanceProperty::Solidarity),
-        "graph monotonicity" => Some(GovernanceProperty::Monotonicity),
-        "graph strategyproofness" => Some(GovernanceProperty::Strategyproofness),
-        "graph certifiability" => Some(GovernanceProperty::Certifiability),
-        "graph observable determinacy" => Some(GovernanceProperty::ObservableDeterminacy),
-        "graph corrigibility" => Some(GovernanceProperty::Corrigibility),
-        "graph compositional safety" => Some(GovernanceProperty::CompositionalSafety),
-        "graph nonvacuity" => Some(GovernanceProperty::NonVacuous),
-        _ => None,
-    }
 }
 
 fn property_from_str(value: &str) -> Option<GovernanceProperty> {

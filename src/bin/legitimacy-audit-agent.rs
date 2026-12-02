@@ -1,15 +1,20 @@
+#[path = "legitimacy-audit-agent/diagnostics.rs"]
+mod diagnostics;
+
 use clap::{Parser, ValueEnum};
+use diagnostics::DiagnosticEvidence;
 use legitimacy::{
     ClaimCorpusProvenance, ExtractionOptions, GovernanceGraph, GovernanceNode, GovernanceProperty,
-    LegitimacyError, MonitoringSpec, ProtocolDeclaredSacrifice, ProtocolError,
-    audit_governance_graph, compile_protocol, declare,
-    extract::{ExtractionMode, synthetic_claims},
+    MonitoringSpec, ProtocolDeclaredSacrifice, ProtocolError, audit_governance_graph,
+    compile_protocol, declare,
+    extract::{ExtractionAxiomResult, ExtractionMode, synthetic_claims},
     extract_governance_artifacts,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
     fmt,
+    io::{self, Write},
     path::{Path, PathBuf},
     process::ExitCode,
 };
@@ -100,13 +105,6 @@ impl Target {
             Self::CodexCli => "lean/Legitimacy/CaseStudies/CodexHarness.lean",
             Self::ClaudeAgentSdk => "lean/Legitimacy/CaseStudies/ClaudeAgentSdkHarness.lean",
             Self::ClaudeCode => "lean/Legitimacy/CaseStudies/ClaudeCodeHarness.lean",
-        }
-    }
-
-    fn repaired_alternative(self) -> Option<&'static str> {
-        match self {
-            Self::CodexCli => Some("codexHarness_stage4_repaired_admissible"),
-            Self::ClaudeAgentSdk | Self::ClaudeCode => None,
         }
     }
 
@@ -209,7 +207,19 @@ impl TryFrom<&str> for Target {
 
 #[derive(Debug, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
-enum Verdict {
+enum AuditVerdict {
+    Admissible,
+    Inconclusive {
+        skipped_checks: Vec<ExtractionAxiomResult>,
+    },
+    Rejected {
+        reason: RejectionReason,
+    },
+}
+
+#[derive(Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum ActivationVerdict {
     Admissible,
     Rejected { reason: RejectionReason },
     RequiresSacrifice { property: GovernanceProperty },
@@ -242,6 +252,21 @@ struct LeanEvidence {
     theorem_applicability: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     divergence: Option<LeanDivergence>,
+}
+
+#[derive(Debug, Serialize)]
+struct RepairEvidence {
+    monotonicity_pass_theorem: &'static str,
+    #[serde(serialize_with = "serialize_graph_axiom")]
+    undischarged_check: GovernanceProperty,
+    aggregate_verdict_theorem: &'static str,
+}
+
+fn serialize_graph_axiom<S: serde::Serializer>(
+    property: &GovernanceProperty,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    serializer.serialize_str(property.graph_axiom_name())
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -290,8 +315,9 @@ struct EvidenceProvenance {
 #[derive(Debug, Serialize)]
 struct EvidenceBundle {
     target: Target,
-    verdict: Verdict,
-    activation_verdict: Verdict,
+    verdict: AuditVerdict,
+    diagnostics: DiagnosticEvidence,
+    activation_verdict: ActivationVerdict,
     #[serde(skip_serializing_if = "Option::is_none")]
     extracted_governance_graph: Option<GovernanceGraph>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -302,11 +328,13 @@ struct EvidenceBundle {
     capability_threshold: CapabilityThreshold,
     activation_gate: ActivationGateEvidence,
     repaired_alternative: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    repair_evidence: Option<RepairEvidence>,
 }
 
 #[derive(Debug, Serialize)]
 struct RefusalBundle {
-    verdict: Verdict,
+    verdict: AuditVerdict,
     reason_code: &'static str,
     message: String,
 }
@@ -322,7 +350,6 @@ struct GraphInput {
     source_pointer: SourcePointer,
     provenance: EvidenceProvenance,
     named_feature: String,
-    fixture_backed: bool,
     theorem_applicability: TheoremApplicability,
 }
 
@@ -381,17 +408,18 @@ impl fmt::Display for AuditRefusal {
 
 fn main() -> ExitCode {
     let cli = Cli::parse();
-    match run(cli) {
-        Ok(bundle) => emit_json(&bundle).map_or(ExitCode::FAILURE, |_| {
-            if matches!(bundle.verdict, Verdict::Rejected { .. }) {
-                ExitCode::FAILURE
-            } else {
-                ExitCode::SUCCESS
-            }
-        }),
+    let (status, output) = match run(cli) {
+        Ok(bundle) => {
+            let status = match bundle.verdict {
+                AuditVerdict::Admissible => ExitCode::SUCCESS,
+                AuditVerdict::Rejected { .. } => ExitCode::from(1),
+                AuditVerdict::Inconclusive { .. } => ExitCode::from(3),
+            };
+            (status, emit_json(&bundle))
+        }
         Err(refusal) => {
             let bundle = RefusalBundle {
-                verdict: Verdict::Rejected {
+                verdict: AuditVerdict::Rejected {
                     reason: RejectionReason {
                         code: refusal.reason_code.to_string(),
                         diagnostic: "audit refusal".to_string(),
@@ -401,10 +429,14 @@ fn main() -> ExitCode {
                 reason_code: refusal.reason_code,
                 message: refusal.message,
             };
-            let _ = emit_json(&bundle);
-            ExitCode::FAILURE
+            (ExitCode::from(2), emit_json(&bundle))
         }
+    };
+    if let Err(error) = output {
+        eprintln!("could not write audit bundle: {error}");
+        return ExitCode::from(2);
     }
+    status
 }
 
 fn run(cli: Cli) -> Result<EvidenceBundle, AuditRefusal> {
@@ -429,7 +461,7 @@ fn run(cli: Cli) -> Result<EvidenceBundle, AuditRefusal> {
         TheoremApplicability::MatchesCommittedFixture
     );
     let named_feature = if matches_fixture {
-        input.named_feature.clone()
+        input.named_feature
     } else {
         "extracted_governance_graph".to_string()
     };
@@ -440,44 +472,19 @@ fn run(cli: Cli) -> Result<EvidenceBundle, AuditRefusal> {
     };
     let graph = input.graph;
     let claims = synthetic_claims(&graph);
-    let audit_result = audit_governance_graph(
+    let audit = audit_governance_graph(
         &graph,
         claims,
-        ClaimCorpusProvenance::Fixture,
+        ClaimCorpusProvenance::SyntheticStructuralProbe,
         Default::default(),
-    );
-
-    let verdict = match audit_result {
-        Ok(audit) => {
-            let rejected = audit.axiom_results.iter().find_map(|result| {
-                matches!(result.verdict, Some(legitimacy::Verdict::Rejected { .. }))
-                    .then(|| result.axiom.clone())
-            });
-            match rejected {
-                Some(diagnostic) => Verdict::Rejected {
-                    reason: RejectionReason {
-                        code: rejection_code.to_string(),
-                        diagnostic,
-                        named_feature: named_feature.clone(),
-                    },
-                },
-                None => Verdict::Admissible,
-            }
-        }
-        Err(error) if !input.fixture_backed => Verdict::Rejected {
-            reason: RejectionReason {
-                code: "audit_evaluation_failed".to_string(),
-                diagnostic: error.to_string(),
-                named_feature: named_feature.clone(),
-            },
-        },
-        Err(error) => {
-            return Err(AuditRefusal {
-                reason_code: "audit_evaluation_failed",
-                message: error.to_string(),
-            });
-        }
-    };
+    )
+    .map_err(|error| AuditRefusal {
+        reason_code: "audit_evaluation_failed",
+        message: error.to_string(),
+    })?;
+    let diagnostics =
+        DiagnosticEvidence::from_results(audit.corpus_provenance, audit.axiom_results)?;
+    let verdict = diagnostics.verdict(rejection_code, named_feature);
 
     let (activation_verdict, activation_gate) = activation_evidence(&graph, target);
     let graph_facts = GraphStructuralFacts::from_graph(&graph);
@@ -490,6 +497,7 @@ fn run(cli: Cli) -> Result<EvidenceBundle, AuditRefusal> {
     Ok(EvidenceBundle {
         target,
         verdict,
+        diagnostics,
         activation_verdict,
         extracted_governance_graph,
         replayed_governance_graph,
@@ -503,12 +511,15 @@ fn run(cli: Cli) -> Result<EvidenceBundle, AuditRefusal> {
             &input.theorem_applicability,
         ),
         activation_gate,
-        repaired_alternative: matches!(
-            input.theorem_applicability,
-            TheoremApplicability::MatchesCommittedFixture
-        )
-        .then(|| target.repaired_alternative().map(str::to_string))
-        .flatten(),
+        // This legacy field is reserved for a proved admissible alternative.
+        repaired_alternative: None,
+        repair_evidence: (matches_fixture && target == Target::CodexCli).then_some(
+            RepairEvidence {
+                monotonicity_pass_theorem: "codexHarness_repaired_monotonicity_passes",
+                undischarged_check: GovernanceProperty::ObservableDeterminacy,
+                aggregate_verdict_theorem: "codexHarness_stage4_repaired_observable_undischarged",
+            },
+        ),
     })
 }
 
@@ -534,7 +545,6 @@ fn replay_committed_input(target: Target) -> Result<GraphInput, AuditRefusal> {
             ),
         },
         named_feature: target.named_feature().to_string(),
-        fixture_backed: true,
         theorem_applicability: TheoremApplicability::MatchesCommittedFixture,
     })
 }
@@ -594,7 +604,6 @@ fn extract_input(
                 .to_string(),
         },
         named_feature,
-        fixture_backed: false,
         theorem_applicability,
     })
 }
@@ -787,11 +796,11 @@ fn target_label(target: Target) -> &'static str {
 fn activation_evidence(
     graph: &GovernanceGraph,
     target: Target,
-) -> (Verdict, ActivationGateEvidence) {
+) -> (ActivationVerdict, ActivationGateEvidence) {
     let result = declare(graph.clone(), Vec::new()).and_then(compile_protocol);
     match result {
         Ok(_) => (
-            Verdict::Admissible,
+            ActivationVerdict::Admissible,
             ActivationGateEvidence {
                 state: "compiled_without_sacrifice".to_string(),
                 refusal: String::new(),
@@ -806,7 +815,7 @@ fn activation_evidence(
                 .map(|property| required_sacrifice(property, target))
                 .collect();
             (
-                Verdict::RequiresSacrifice {
+                ActivationVerdict::RequiresSacrifice {
                     property: properties[0],
                 },
                 ActivationGateEvidence {
@@ -821,7 +830,7 @@ fn activation_evidence(
             )
         }
         Err(error) => (
-            Verdict::Rejected {
+            ActivationVerdict::Rejected {
                 reason: RejectionReason {
                     code: "protocol_compilation_failed".to_string(),
                     diagnostic: error.to_string(),
@@ -855,17 +864,11 @@ fn required_sacrifice(property: GovernanceProperty, target: Target) -> ProtocolD
     }
 }
 
-fn emit_json<T: Serialize>(value: &T) -> Result<(), LegitimacyError> {
-    println!(
-        "{}",
-        serde_json::to_string_pretty(value).map_err(|source| {
-            LegitimacyError::Serialize {
-                context: "audit-agent evidence bundle".to_string(),
-                source,
-            }
-        })?
-    );
-    Ok(())
+fn emit_json<T: Serialize>(value: &T) -> io::Result<()> {
+    let mut output = io::stdout().lock();
+    serde_json::to_writer_pretty(&mut output, value)?;
+    writeln!(output)?;
+    output.flush()
 }
 
 #[cfg(test)]
@@ -898,7 +901,7 @@ mod tests {
         assert!(!expected.is_empty());
         let (verdict, evidence) = activation_evidence(&graph, Target::CodexCli);
         assert!(
-            matches!(verdict, Verdict::RequiresSacrifice { property } if property == expected[0])
+            matches!(verdict, ActivationVerdict::RequiresSacrifice { property } if property == expected[0])
         );
         assert_eq!(
             evidence

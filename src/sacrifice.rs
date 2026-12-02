@@ -13,7 +13,7 @@ use crate::{
         },
     },
     axioms::kernel::{
-        AxiomVerdict, check_graph_certifiability, check_graph_compositional_safety,
+        AxiomVerdict, KernelAxiom, check_graph_certifiability, check_graph_compositional_safety,
         check_graph_corrigibility, check_graph_nonvacuity, check_graph_observable_determinacy,
     },
     compiler::{CompileOptions, compile, compile_with_options},
@@ -46,6 +46,40 @@ pub enum GovernanceProperty {
 }
 
 impl GovernanceProperty {
+    /// Properties evaluated by a complete extracted-graph axiom audit.
+    pub const GRAPH_CHECKS: [Self; 9] = [
+        Self::Consistency,
+        Self::Solidarity,
+        Self::Monotonicity,
+        Self::Strategyproofness,
+        Self::Certifiability,
+        Self::ObservableDeterminacy,
+        Self::Corrigibility,
+        Self::CompositionalSafety,
+        Self::NonVacuous,
+    ];
+
+    /// The established check identity in graph verdicts and extraction reports.
+    pub fn graph_axiom_name(self) -> &'static str {
+        match self {
+            Self::Consistency => "graph consistency",
+            Self::Solidarity => "graph solidarity",
+            Self::Monotonicity => "graph monotonicity",
+            Self::Strategyproofness => "graph strategyproofness",
+            Self::Certifiability => KernelAxiom::Certifiable.graph_axiom_name(),
+            Self::ObservableDeterminacy => KernelAxiom::Observable.graph_axiom_name(),
+            Self::Corrigibility => KernelAxiom::Corrigible.graph_axiom_name(),
+            Self::CompositionalSafety => KernelAxiom::CompositionalSafety.graph_axiom_name(),
+            Self::NonVacuous => KernelAxiom::NonVacuous.graph_axiom_name(),
+        }
+    }
+
+    pub fn from_graph_axiom(name: &str) -> Option<Self> {
+        Self::GRAPH_CHECKS
+            .into_iter()
+            .find(|property| property.graph_axiom_name() == name)
+    }
+
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Consistency => "consistency",
@@ -804,6 +838,28 @@ fn compiled_metadata<'a>(
 #[cfg(test)]
 mod tests {
     use super::{GovernanceProperty, property_for_axiom};
+
+    #[test]
+    fn graph_audit_names_match_the_existing_property_identifiers() {
+        let names = [
+            ("graph consistency", "consistency"),
+            ("graph solidarity", "solidarity"),
+            ("graph monotonicity", "monotonicity"),
+            ("graph strategyproofness", "strategyproofness"),
+            ("graph certifiability", "certifiability"),
+            ("graph observable determinacy", "observable_determinacy"),
+            ("graph corrigibility", "corrigibility"),
+            ("graph compositional safety", "compositional_safety"),
+            ("graph nonvacuity", "non_vacuous"),
+        ];
+        assert_eq!(GovernanceProperty::GRAPH_CHECKS.len(), names.len());
+        for (axiom, identifier) in names {
+            let property = GovernanceProperty::from_graph_axiom(axiom).unwrap();
+            assert_eq!(property.as_str(), identifier);
+            assert_eq!(property.graph_axiom_name(), axiom);
+        }
+        assert!(GovernanceProperty::from_graph_axiom("graph consistency witness").is_none());
+    }
 
     #[test]
     fn property_for_axiom_maps_kernel_projections_before_substrings() {

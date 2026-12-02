@@ -366,7 +366,7 @@
         "rust-toolchain.toml"
       ]
     },
-    "bound_inputs_sha256": "sha256:a1863615e6a32a3097931807adf10bd9a932765b9c639c8bcfd7b6226dd16349",
+    "bound_inputs_sha256": "sha256:9a0511133a2b53df8820b0942edd93b57512e2773dd2a3457b61ef987fc12d21",
     "test_only_cli_rust_sources": [
       "cli/tests.rs",
       "cli/trajectory/linux_output_set_tests.rs",

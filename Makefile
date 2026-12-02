@@ -11,4 +11,8 @@ ifndef SRC
 endif
 endif
 	cargo build --release --bin legitimacy-audit-agent
-	target/release/legitimacy-audit-agent --target $(TARGET) $(if $(MODE),--mode $(MODE),) $(SRC) $(ARGS) || echo "audit-agent: non-zero exit is the expected outcome for a rejected harness"
+	target/release/legitimacy-audit-agent --target "$(TARGET)" \
+		$(if $(MODE),--mode "$(MODE)") $(if $(SRC),"$(SRC)") $(ARGS) || { \
+		status=$$?; \
+		[ "$$status" -eq 1 ] || exit "$$status"; \
+	}
