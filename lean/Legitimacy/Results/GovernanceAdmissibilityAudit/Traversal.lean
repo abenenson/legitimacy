@@ -32,6 +32,10 @@ inductive AuditError where
   | noEntryNodes
   | cycleError (cycle : List AuditNodeId)
   | invalidInput (message : String)
+  /-- A runtime claimant identifier is empty after Unicode whitespace trimming. -/
+  | invalidClaimantId (claimantId : AuditClaimantId)
+  /-- Two claims in a runtime input batch carry the same identifier. -/
+  | duplicateClaimantId (claimantId : AuditClaimantId)
   deriving Repr, DecidableEq
 /-- Canonicalized traversal output corresponding to the acyclic Rust traversal
 surface. Map-like fields are represented as sorted association lists. -/
@@ -77,12 +81,12 @@ def graphNodeIds (graph : AuditGovernanceGraph) : List AuditNodeId :=
 def canonicalNodeById? (graph : AuditGovernanceGraph)
     (nodeId : AuditNodeId) : Option AuditGovernanceNode :=
   findGovernanceNodeById? (graphNodeTable graph) nodeId
+/-- A claim has positive strength and a nonblank priority class when one is supplied. -/
 def validateAuditGovernanceClaim
     (claim : AuditGovernanceClaim) : Except AuditError Unit :=
   if claim.strength ≤ 0 then
     .error (.invalidGovernanceStrength claim.claimantId claim.strength)
-  else if claim.priorityClass.isSome &&
-      (claim.priorityClass.getD "").trimAscii.isEmpty then
+  else if claim.priorityClass.any auditRuntimeBlank then
     .error (.invalidInput
       s!"claim '{claim.claimantId}' priority_class must be non-empty when provided")
   else

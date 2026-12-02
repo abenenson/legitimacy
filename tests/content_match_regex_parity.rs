@@ -107,6 +107,20 @@ fn all_patterns() -> Vec<PatternRecord> {
         .collect()
 }
 
+fn literal_escape(c: char) -> Option<char> {
+    match c {
+        'a' => Some('\x07'),
+        'f' => Some('\x0c'),
+        't' => Some('\t'),
+        'n' => Some('\n'),
+        'r' => Some('\r'),
+        'v' => Some('\x0b'),
+        '<' | '>' => None,
+        other if other.is_ascii() && !other.is_ascii_alphanumeric() => Some(other),
+        _ => None,
+    }
+}
+
 fn literal_pattern_target(pattern: &str) -> Result<String, String> {
     let mut output = String::with_capacity(pattern.len());
     let mut chars = pattern.chars();
@@ -115,7 +129,9 @@ fn literal_pattern_target(pattern: &str) -> Result<String, String> {
             let escaped = chars
                 .next()
                 .ok_or_else(|| format!("trailing backslash in pattern {pattern:?}"))?;
-            output.push(escaped);
+            output.push(literal_escape(escaped).ok_or_else(|| {
+                format!("escape \\{escaped} is outside the literal fragment in {pattern:?}")
+            })?);
             continue;
         }
 
@@ -217,6 +233,7 @@ fn lean_string_literal(input: &str) -> String {
             '\n' => output.push_str("\\n"),
             '\r' => output.push_str("\\r"),
             '\t' => output.push_str("\\t"),
+            c if c.is_ascii_control() => output.push_str(&format!("\\u{:04x}", c as u32)),
             _ => output.push(ch),
         }
     }
@@ -224,15 +241,14 @@ fn lean_string_literal(input: &str) -> String {
     output
 }
 
-fn lean_results(cases: &[ParityCase]) -> Vec<Option<bool>> {
-    let script_path = unique_path("content-match-regex-parity", "lean");
-    let case_lines = cases
-        .iter()
-        .map(|case| {
+fn lean_results<'a>(inputs: impl IntoIterator<Item = (&'a str, &'a str)>) -> Vec<Option<bool>> {
+    let case_lines = inputs
+        .into_iter()
+        .map(|(pattern, input)| {
             format!(
                 "  ({}, {})",
-                lean_string_literal(&case.pattern),
-                lean_string_literal(&case.input)
+                lean_string_literal(pattern),
+                lean_string_literal(input)
             )
         })
         .collect::<Vec<_>>()
@@ -251,6 +267,19 @@ def main : IO Unit := do\n\
     IO.println <| renderResult <| Regex.matchesSource? entry.1 entry.2\n"
     );
 
+    run_lean_script("content-match-regex-parity", &script)
+        .lines()
+        .map(|line| match line {
+            "some:true" => Some(true),
+            "some:false" => Some(false),
+            "none" => None,
+            other => panic!("unexpected Lean parity output line: {other}"),
+        })
+        .collect()
+}
+
+fn run_lean_script(label: &str, script: &str) -> String {
+    let script_path = unique_path(label, "lean");
     fs::write(&script_path, script).unwrap();
 
     let output = Command::new("lake")
@@ -265,20 +294,12 @@ def main : IO Unit := do\n\
 
     assert!(
         output.status.success(),
-        "Lean parity runner failed: {}",
+        "Lean parity runner failed: {}{}",
+        String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
 
-    String::from_utf8(output.stdout)
-        .unwrap()
-        .lines()
-        .map(|line| match line {
-            "some:true" => Some(true),
-            "some:false" => Some(false),
-            "none" => None,
-            other => panic!("unexpected Lean parity output line: {other}"),
-        })
-        .collect()
+    String::from_utf8(output.stdout).unwrap()
 }
 
 fn lean_parity_preflight() -> bool {
@@ -312,7 +333,11 @@ fn committed_graph_content_match_patterns_match_lean_regex_port() {
     }
 
     let cases = parity_cases();
-    let lean_results = lean_results(&cases);
+    let lean_results = lean_results(
+        cases
+            .iter()
+            .map(|case| (case.pattern.as_str(), case.input.as_str())),
+    );
 
     assert_eq!(
         lean_results.len(),
@@ -336,4 +361,174 @@ fn committed_graph_content_match_patterns_match_lean_regex_port() {
             case.fixture, case.pattern, case.input
         );
     }
+}
+
+#[test]
+fn literal_escapes_anchors_and_unsupported_regexes() {
+    if !lean_parity_preflight() {
+        return;
+    }
+
+    let mut cases: Vec<(String, String, Option<bool>)> = Vec::new();
+    for byte in 0..=127u8 {
+        let c = char::from(byte);
+        let raw = c.to_string();
+        let compiled = if ".[]()*+?{}\\".contains(c) {
+            None
+        } else {
+            Some(Regex::new(&raw).unwrap())
+        };
+        for candidate in [c, '☃'] {
+            let input = candidate.to_string();
+            let expected = compiled.as_ref().map(|regex| regex.is_match(&input));
+            cases.push((raw.clone(), input, expected));
+        }
+        let pattern = format!("\\{c}");
+        if let Some(literal) = literal_escape(c) {
+            let compiled = Regex::new(&pattern).unwrap();
+            for candidate in [literal, '☃'] {
+                let input = candidate.to_string();
+                let expected = compiled.is_match(&input);
+                cases.push((pattern.clone(), input, Some(expected)));
+            }
+        } else {
+            cases.push((pattern, c.to_string(), None));
+        }
+    }
+    for (pattern, input) in [
+        ("^x$", "x"),
+        ("^x$", "x\n"),
+        ("x$", "x\r\n"),
+        ("^x", "before\nx"),
+        ("^x|y$", "before y"),
+        ("x|", ""),
+        ("^$", ""),
+        ("^$", "\n"),
+        ("λ#", "a λ# b"),
+        (r"\^x\$", "^x$"),
+        (r"\\d", r"\d"),
+    ] {
+        let expected = Regex::new(pattern).unwrap().is_match(input);
+        cases.push((pattern.into(), input.into(), Some(expected)));
+    }
+    for pattern in [
+        ".",
+        r"\\.",
+        "[0-9]+",
+        r"\p{Number}",
+        r"\x34",
+        r"\u{34}",
+        "(?m)^x$",
+        r"\λ",
+        "a{1}",
+        "a*",
+        "a?",
+        "(a)",
+        "\\",
+    ] {
+        cases.push((pattern.into(), "4".into(), None));
+    }
+    let actual = lean_results(
+        cases
+            .iter()
+            .map(|(pattern, input, _)| (pattern.as_str(), input.as_str())),
+    );
+    assert_eq!(actual.len(), cases.len());
+    for ((pattern, input, expected), result) in cases.iter().zip(actual) {
+        assert_eq!(result, *expected, "pattern {pattern:?}, input {input:?}");
+    }
+}
+
+#[test]
+fn reached_unsupported_content_gate_does_not_pass_observable_determinacy() {
+    use legitimacy::{
+        Decision, EdgeTransform, Gate, GateLogic, GovernanceClaim, GovernanceEdge, GovernanceGraph,
+        GovernanceNode, LegitimacyError, NodeId,
+        axioms::kernel::{AxiomVerdict, check_graph_observable_determinacy},
+    };
+    if !lean_parity_preflight() {
+        return;
+    }
+
+    let mut script = String::from(
+        r#"import Legitimacy.Extract.ObservableDeterminacyParity
+open Legitimacy
+def checkGate (pattern : String) (content : Option String) : IO Unit := do
+  let graph : AuditGovernanceGraph := ⟨[
+    .binary "a" "a" [.contentMatch pattern .escalate] .deny .firstMatch,
+    .threshold "b" "b" 1 "downstream"], [⟨"a", "b", .passThrough⟩]⟩
+  let claims : List AuditGovernanceClaim := [⟨"x", 1, none, none, none, content, []⟩]
+  let status := auditObservableDeterminacyStatus ⟨graph, auditEvaluateNode⟩ claims
+  unless status == .error (.invalidGate "ContentMatch" s!"unsupported regex subset in pattern '{pattern}'") do
+    throw <| IO.userError s!"lost unsupported pattern {pattern}: {repr status}"
+  unless rustCheckObservableDeterminacy graph claims == .failed do
+    throw <| IO.userError s!"parity wrapper passed unsupported pattern {pattern}"
+def main : IO Unit := do
+"#,
+    );
+    for (pattern, content, rust_outcome) in [
+        (".", Some("4"), "downstream"),
+        (r"\d", Some("4"), "downstream"),
+        (r"\<", Some("x"), "downstream"),
+        (r"\x34", Some("4"), "downstream"),
+        ("[", None, "invalid regex"),
+        (r"\q", None, "invalid regex"),
+        (r"\d", None, "passed"),
+    ] {
+        let a = NodeId::new("a").unwrap();
+        let b = NodeId::new("b").unwrap();
+        let graph = GovernanceGraph {
+            nodes: [
+                (
+                    a.clone(),
+                    GovernanceNode::Binary {
+                        id: a.clone(),
+                        name: "a".into(),
+                        gates: vec![Gate::ContentMatch {
+                            regex: pattern.into(),
+                            decision: Decision::Escalate,
+                        }],
+                        default: Decision::Deny,
+                        combination: GateLogic::FirstMatch,
+                    },
+                ),
+                (
+                    b.clone(),
+                    GovernanceNode::Threshold {
+                        id: b.clone(),
+                        name: "b".into(),
+                        field: "downstream".into(),
+                        threshold: 1.0,
+                    },
+                ),
+            ]
+            .into(),
+            edges: vec![GovernanceEdge::new(a, b, EdgeTransform::PassThrough).unwrap()],
+        };
+        let claim = GovernanceClaim {
+            claimant_id: "x".into(),
+            strength: 1.0,
+            priority_class: None,
+            path: None,
+            action: None,
+            content: content.map(String::from),
+            metrics: Default::default(),
+        };
+        let result = check_graph_observable_determinacy(&graph, &[claim]);
+        let observed = match result {
+            Err(LegitimacyError::InvalidGate { gate, .. }) if gate == "downstream" => "downstream",
+            Err(LegitimacyError::InvalidRegex { .. }) => "invalid regex",
+            Ok(AxiomVerdict::Pass { .. }) => "passed",
+            other => panic!("unexpected raw Rust observable result {other:?}"),
+        };
+        assert_eq!(observed, rust_outcome, "{pattern:?} on {content:?}");
+        let input = content
+            .map(|s| format!("(some {})", lean_string_literal(s)))
+            .unwrap_or_else(|| "none".into());
+        script.push_str(&format!(
+            "  checkGate {} {input}\n",
+            lean_string_literal(pattern)
+        ));
+    }
+    run_lean_script("reached-content-regex", &script);
 }

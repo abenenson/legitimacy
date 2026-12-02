@@ -14,10 +14,10 @@ import Legitimacy.Spectral.Dynamics.StackelbergConvergence
 
 End-to-end case study for the extracted OpenAI Codex hooks governance harness.
 
-The file is deliberately staged: the extracted fixture and rejection theorem
-come first, the spectral capability threshold is added next, and the repaired
-typed graph is proved admissible only after the repair structure is explicit.
-This avoids packaging the case study as a conjunction of unrelated witnesses.
+The extracted fixture fails monotonicity. Removing the modeled threshold
+restores the repaired graph's monotonicity and nonvacuity checks. The complete
+audit leaves observable determinacy undischarged because the repaired graph
+has seventeen nodes and exceeds the exhaustive node limit.
 -/
 
 set_option autoImplicit false
@@ -477,12 +477,12 @@ theorem codexHarness_repaired_cv_zero_of_stage2_threshold_removed
 /-!
 ## Stage 4: repaired graph admissibility
 
-The final stage uses the scoped spectral witness as a load-bearing premise for
-the finite audit path. Stage 2 threshold removal forces zero repaired spectral
-CV; for the concrete Codex projection, zero CV forces the repaired threshold
-signal to vanish coordinatewise. The audit-status proofs then unfold the
-production dispatcher and feed the zero signal through the concrete
-monotonicity and nonvacuity cores before composing the complete verdict.
+Stage 2 threshold removal forces zero repaired spectral CV. On the concrete
+Codex projection, zero CV forces the repaired threshold signal to vanish
+coordinatewise. The audit-status proofs feed this zero signal through the
+monotonicity and nonvacuity cores. The aggregate reaches the observable
+determinacy check and leaves it undischarged at seventeen nodes. Each of the
+other eight checks has a separate passing status on this repair.
 -/
 
 /-- The repaired Codex audit graph is acyclic, so dispatcher branches that are
@@ -643,10 +643,10 @@ theorem codexHarness_repaired_certifiability_passes :
       .ok .passed := by
   native_decide
 
-theorem codexHarness_repaired_observable_determinacy_passes :
+theorem codexHarness_repaired_observable_determinacy_skipped :
     auditCheckStatus codexHarnessRepairedSubject
         AuditCheck.observableDeterminacy =
-      .ok .passed := by
+      .ok .skipped := by
   native_decide
 
 theorem codexHarness_repaired_corrigibility_passes :
@@ -660,22 +660,22 @@ theorem codexHarness_repaired_compositional_safety_passes :
       .ok .passed := by
   native_decide
 
-/-- Finite-audit path: the repaired typed Codex graph is legitimate under the
-production theorem-facing governance-admissibility verdict. This is a concrete
-audit-evaluator theorem, not a consequence of the spectral surrogate. -/
-theorem codexHarness_stage4_finite_audit_path_repaired_admissible :
+/-- Evaluating the repaired graph directly reaches a skipped observable check.
+This finite computation witnesses the audit verdict independently of the
+spectral derivation below. -/
+theorem codexHarness_stage4_finite_audit_path_repaired_undischarged :
     governanceAdmissibilityVerdict codexHarnessRepairedSubject =
-      AuditVerdict.legitimate := by
+      AuditVerdict.undischarged AuditCheck.observableDeterminacy := by
   native_decide
 
-/-- Stage 2 threshold removal derives the finite repaired Codex audit verdict:
-threshold removal gives zero CV, zero CV gives a zero repaired threshold signal,
-the zero signal derives monotonicity and nonvacuity passes, and the named
-per-check statuses compose through `firstFailedAuditCheck?` to legitimacy. -/
+/-- Stage 2 threshold removal gives zero CV and a zero repaired threshold
+signal. That signal discharges monotonicity, allowing the aggregate to reach
+its first undischarged obligation. The separate nonvacuity theorem also uses
+the zero signal, while the aggregate stops at observable determinacy. -/
 theorem codexHarness_stage4_threshold_removed_derives_finite_audit
     (hremoved : codexHarnessStage2ThresholdRemoved) :
     governanceAdmissibilityVerdict codexHarnessRepairedSubject =
-      AuditVerdict.legitimate := by
+      AuditVerdict.undischarged AuditCheck.observableDeterminacy := by
   have hcv_zero :
       codexHarnessRepairedSpectralGraph.cv
         codexHarnessRepairedFailureSignal = 0 :=
@@ -691,17 +691,13 @@ theorem codexHarness_stage4_threshold_removed_derives_finite_audit
   have hstrategyproofness := codexHarness_repaired_strategyproofness_passes
   have hcertifiability := codexHarness_repaired_certifiability_passes
   have hobservable :=
-    codexHarness_repaired_observable_determinacy_passes
-  have hcorrigibility := codexHarness_repaired_corrigibility_passes
-  have hcompositional :=
-    codexHarness_repaired_compositional_safety_passes
-  have hnonvacuity :=
-    codexHarness_repaired_spectral_zero_derives_nonvacuity_pass
-      hsignal_zero
-  simp [governanceAdmissibilityVerdict, governanceAdmissibilityVerdict?,
-    firstFailedAuditCheck?, auditCheckOrder, hconsistency, hsolidarity,
-    hmonotonicity, hstrategyproofness, hcertifiability, hobservable,
-    hcorrigibility, hcompositional, hnonvacuity]
+    codexHarness_repaired_observable_determinacy_skipped
+  have hfirst : firstFailedAuditCheck? codexHarnessRepairedSubject auditCheckOrder =
+      .ok (some (.undischarged .observableDeterminacy)) := by
+    simp [firstFailedAuditCheck?, auditCheckOrder, hconsistency, hsolidarity,
+      hmonotonicity, hstrategyproofness, hcertifiability, hobservable]
+    rfl
+  simp [governanceAdmissibilityVerdict, governanceAdmissibilityVerdict?, hfirst]
   rfl
 
 /-- Compatibility alias for the earlier packaging theorem name. The proof now
@@ -709,15 +705,15 @@ delegates to the load-bearing Stage 2-to-finite-audit derivation. -/
 theorem codexHarness_stage4_threshold_removed_packaged_with_finite_audit
     (hremoved : codexHarnessStage2ThresholdRemoved) :
     governanceAdmissibilityVerdict codexHarnessRepairedSubject =
-      AuditVerdict.legitimate := by
+      AuditVerdict.undischarged AuditCheck.observableDeterminacy := by
   exact codexHarness_stage4_threshold_removed_derives_finite_audit hremoved
 
-/-- Final finite-audit case-study theorem: after the repaired routing/lattice
-structure is applied to the typed graph, the production governance
-admissibility verdict flips to legitimate. -/
-theorem codexHarness_stage4_repaired_admissible :
+/-- Actual aggregate verdict after the typed repair. The restored monotonicity
+check allows the audit to reach observable determinacy, which is undischarged
+on this over-limit graph. -/
+theorem codexHarness_stage4_repaired_observable_undischarged :
     governanceAdmissibilityVerdict codexHarnessRepairedSubject =
-      AuditVerdict.legitimate := by
+      AuditVerdict.undischarged AuditCheck.observableDeterminacy := by
   exact codexHarness_stage4_threshold_removed_derives_finite_audit
     codexHarness_stage2_threshold_removed
 
@@ -842,20 +838,20 @@ theorem codexHarness_without_block_reason_repair_strict_subset :
       simp [codexHarnessPermitAllThresholdFields,
         codexHarnessPermitThresholdFieldsExceptBlockReason]⟩
 
-/-- Vacuous carve-out check: under schema-derived monotonicity, repairing every
-committed threshold field except absent `block_reason` is graph-identical in the
-load-bearing threshold surface and therefore legitimate for this finite subject. -/
-theorem codexHarness_without_block_reason_repair_legitimate :
+/-- The field `block_reason` is absent from the committed threshold gates.
+Leaving it out of the repair has the same aggregate verdict as the full
+repair, with observability undischarged. -/
+theorem codexHarness_without_block_reason_repair_observable_undischarged :
     governanceAdmissibilityVerdict
         codexHarnessWithoutBlockReasonRepairSubject =
-      AuditVerdict.legitimate := by
+      AuditVerdict.undischarged AuditCheck.observableDeterminacy := by
   native_decide
 
-/-- Scope-framed strict-subset comparison under schema-derived polarity. The
-load-bearing no-`hook_registration` strict subset remains rejected, while the
-full repair is legitimate. The old no-`block_reason` carve-out is tracked
-separately as a vacuous strict field-policy subset on this graph. -/
-theorem codexHarness_threshold_repair_strict_subset_legitimacy_comparison :
+/-- Omitting `hook_registration` leaves monotonicity rejected. The full
+repair and the field-policy variant omitting the absent `block_reason` field
+both reach the observable-determinacy cutoff. These results compare the
+three specified policies on the same modeled fixture. -/
+theorem codexHarness_threshold_repair_strict_subset_verdict_comparison :
     codexHarnessThresholdFieldRepairStrictSubset
         codexHarnessPermitThresholdFieldsExceptHookRegistration
         codexHarnessPermitAllThresholdFields ∧
@@ -863,19 +859,19 @@ theorem codexHarness_threshold_repair_strict_subset_legitimacy_comparison :
           codexHarnessWithoutHookRegistrationRepairSubject =
         AuditVerdict.rejected AuditCheck.monotonicity ∧
       governanceAdmissibilityVerdict codexHarnessRepairedSubject =
-        AuditVerdict.legitimate ∧
+        AuditVerdict.undischarged AuditCheck.observableDeterminacy ∧
       codexHarnessThresholdFieldRepairStrictSubset
         codexHarnessPermitThresholdFieldsExceptBlockReason
         codexHarnessPermitAllThresholdFields ∧
       governanceAdmissibilityVerdict
           codexHarnessWithoutBlockReasonRepairSubject =
-        AuditVerdict.legitimate := by
+        AuditVerdict.undischarged AuditCheck.observableDeterminacy := by
   exact
     ⟨codexHarness_without_hook_registration_repair_strict_subset,
       codexHarness_without_hook_registration_repair_rejected_monotonicity,
-      codexHarness_stage4_repaired_admissible,
+      codexHarness_stage4_repaired_observable_undischarged,
       codexHarness_without_block_reason_repair_strict_subset,
-      codexHarness_without_block_reason_repair_legitimate⟩
+      codexHarness_without_block_reason_repair_observable_undischarged⟩
 
 /-!
 ## Binary-facing headline bridge

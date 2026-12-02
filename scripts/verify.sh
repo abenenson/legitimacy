@@ -83,6 +83,8 @@ python3 "$ROOT/scripts/check-audit-graph-parity.py"
 
 verify_step_begin check-axiom-footprint
 bash "$ROOT/scripts/check-axiom-footprint.sh"
+verify_step_begin observable-determinacy
+(cd "$ROOT/lean" && lake env lean --run scripts/CheckObservableDeterminacy.lean)
 
 verify_step_begin cargo-fmt
 cargo fmt --check

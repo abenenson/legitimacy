@@ -15,6 +15,8 @@ use legitimacy::{
     extract::synthetic_claims,
     graph::detect_cycles,
 };
+#[path = "parity_edge_cases/observable_validation.rs"]
+mod observable_validation;
 #[path = "parity_edge_cases/rich_graph_cases.rs"]
 mod rich_graph_cases;
 
@@ -678,7 +680,7 @@ fn lean_string_list(values: &[String]) -> String {
 }
 
 fn lean_string(value: &str) -> String {
-    format!("{value:?}")
+    serde_json::to_string(value).unwrap()
 }
 
 fn lean_rat(value: f64) -> String {

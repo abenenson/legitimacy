@@ -11,9 +11,9 @@ Lean regex support for the shipped `ContentMatch` corpus.
 
 ## Main Result
 
-* `Regex.parse` accepts the regex surface exercised by the committed
-  leaderboard graphs: literals, backslash escapes, `^`, `$`, alternation, and
-  concatenation.
+* `Regex.parse` accepts Unicode literals, Rust's literal ASCII escapes,
+  the six single-letter control escapes, `^` and `$` text anchors, alternation
+  and concatenation. The committed leaderboard patterns use literal strings.
 * `Regex.matches` compiles parsed regexes to a Thompson-style epsilon-NFA and
   evaluates them with Rust `regex::Regex::is_match` substring semantics.
 * Unsupported active operators still return `none` from `Regex.parse`.
@@ -77,6 +77,18 @@ private def altRegex : List Regex → Regex
   | [branch] => branch
   | branch :: tail => .alt branch (altRegex tail)
 
+-- Rust's regex-syntax literal escapes. An escaped ASCII punctuation or
+-- whitespace character is literal except for the word boundaries \< and \>.
+private def escapedLiteral? (c : Char) : Option Char :=
+  match c with
+  | 'a' => some (Char.ofNat 7)
+  | 'f' => some (Char.ofNat 12)
+  | 't' => some '\t'
+  | 'n' => some '\n'
+  | 'r' => some '\r'
+  | 'v' => some (Char.ofNat 11)
+  | _ => if c.toNat < 128 && !c.isAlphanum && c != '<' && c != '>' then some c else none
+
 private def parseBranches :
     List Char → List Regex → List Char → List (List Regex) → Option (List (List Regex))
   | [], atomsRev, literalRev, branchesRev =>
@@ -84,7 +96,9 @@ private def parseBranches :
       some ((branch :: branchesRev).reverse)
   | '\\' :: [], _, _, _ => none
   | '\\' :: next :: tail, atomsRev, literalRev, branchesRev =>
-      parseBranches tail atomsRev (next :: literalRev) branchesRev
+      match escapedLiteral? next with
+      | some decoded => parseBranches tail atomsRev (decoded :: literalRev) branchesRev
+      | none => none
   | '|' :: tail, atomsRev, literalRev, branchesRev =>
       let branch := (flushLiteral literalRev atomsRev).reverse
       parseBranches tail [] [] (branch :: branchesRev)
@@ -94,6 +108,7 @@ private def parseBranches :
   | '$' :: tail, atomsRev, literalRev, branchesRev =>
       let atomsRev := Regex.anchor .finish :: flushLiteral literalRev atomsRev
       parseBranches tail atomsRev [] branchesRev
+  | '.' :: _, _, _, _ => none
   | '[' :: _, _, _, _ => none
   | ']' :: _, _, _, _ => none
   | '(' :: _, _, _, _ => none
@@ -106,8 +121,8 @@ private def parseBranches :
   | ch :: tail, atomsRev, literalRev, branchesRev =>
       parseBranches tail atomsRev (ch :: literalRev) branchesRev
 
-/-- Parse a shipped `ContentMatch` regex. Unsupported active operators return
-`none`. -/
+/-- Parse a regex in the finite `ContentMatch` grammar. Unsupported
+operators and escape sequences return `none`. -/
 def parse (source : String) : Option Regex := do
   let branches <- parseBranches source.toList [] [] []
   pure <| altRegex (branches.map branchRegex)

@@ -50,6 +50,7 @@ def auditNumericField
         .error (.invalidGate field
           s!"claim '{claim.claimantId}' does not provide metric '{field}'")
 
+/-- Evaluate a reached gate. Content patterns are parsed even when the claim has no content. -/
 def auditGateMatches
     (gate : AuditGate)
     (claim : AuditGovernanceClaim)
@@ -61,15 +62,14 @@ def auditGateMatches
   | .exactMatch value _ =>
       pure <| claim.action = some value
   | .contentMatch regex _ =>
-      match claim.content with
-      | none => pure false
-      | some content =>
-          match Regex.parse regex with
-          | some (.literal value) => pure <| content.contains value
-          | some parsed => pure <| Regex.matches parsed content
-          | none =>
-              .error (.invalidGate "ContentMatch"
-                s!"unsupported regex subset in pattern '{regex}'")
+      match Regex.parse regex with
+      | none =>
+          .error (.invalidGate "ContentMatch" s!"unsupported regex subset in pattern '{regex}'")
+      | some parsed =>
+          return claim.content.any fun content =>
+            match parsed with
+            | .literal value => content.contains value
+            | other => Regex.matches other content
   | .thresholdGate field min _ =>
       pure <| (← auditNumericField claim field) ≥ min
   | .peerRelative field percentile _ =>
@@ -83,6 +83,7 @@ def auditGateMatches
           if value ≤ currentValue then count + 1 else count) 0
         pure <| (lessOrEqual : ℚ) / values.length ≥ percentile
 
+/-- Evaluate a claim's gates in declaration order using the node's combination rule. -/
 def auditEvaluateBinaryDecision
     (gates : List AuditGate)
     (default : AuditDecision)
@@ -105,11 +106,11 @@ def auditEvaluateBinaryDecision
           List AuditGate → Except AuditError (List AuditDecision)
         | [] => pure []
         | gate :: rest => do
+            let matched ← auditGateMatches gate claim claims
             let tail <- collectAny rest
-            if ← auditGateMatches gate claim claims then
-              pure (gateDecision gate :: tail)
-            else
-              pure tail
+            return if matched then
+              gateDecision gate :: tail
+            else tail
       let matched <- collectAny gates
       if matched.any (· = .permit) then
         pure .permit
@@ -124,10 +125,10 @@ def auditEvaluateBinaryDecision
           List AuditGate → Nat → Bool →
             Except AuditError AuditDecision
         | [], matchedCount, sawEscalate =>
-            if matchedCount = gates.length && !gates.isEmpty then
-              pure .permit
-            else if sawEscalate then
+            if sawEscalate then
               pure .escalate
+            else if matchedCount = gates.length && !gates.isEmpty then
+              pure .permit
             else
               pure default
         | gate :: rest, matchedCount, sawEscalate => do
@@ -578,14 +579,14 @@ def canonicalGraphCompositionalSafetyProjection
     | .ok before, .ok after => deniedDecisionsRemainDenied claims before after
     | _, _ => false
 
-/-- The canonical formal statement of governance-graph traversal determinism
-over the production extracted-graph evaluator. Returns `true` exactly when the
-graph is in the structural passthrough-only acyclic class, or when it is at or
-below the exhaustive node/order limits and every legal topological order
-produces the same per-claimant decision. Remaining over-limit graphs
-short-circuit to `true` by the runtime feasibility convention mirrored by the
-Rust runtime check (`observable.rs`: over-limit graphs are skipped rather than
-exhaustively verified). -/
+/-- Legacy Boolean projection used by the acyclic passthrough fixture theorems.
+It returns `true` immediately on a passthrough-only acyclic graph. On other
+graphs it also short-circuits above ten nodes and above the internal
+traversal-order search limit. Each of those cases can return `true` without
+examining the observations for the supplied claims.
+
+The status dispatcher and audit summary use `auditObservableDeterminacyStatus`
+to distinguish a successful exhaustive check from an unexamined graph. -/
 def auditTraversalDeterministic
     (subject : AuditSubject)
     (claims : List AuditGovernanceClaim) : Bool :=
@@ -864,5 +865,84 @@ theorem auditTraversalDeterministic_of_acyclic_passthrough
   have hPass : auditGraphPassThroughOnly G = true :=
     auditGraphPassThroughOnly_eq_true_of_forall h_passthrough
   simp [h_acyclic, hPass]
+
+/-- Maximum number of legal orders examined by the runtime observable check. -/
+def observableDeterminacyOrderLimit : Nat := 100000
+
+/-- Compare the final observation for each input claimant across every legal
+order. The runtime observes a missing final decision as an escalation.
+Evaluation errors propagate even when every order would encounter an error. -/
+def auditObservableOrdersAgree (subject : AuditSubject)
+    (claims : List AuditGovernanceClaim) (reference : AuditTraversalResult) :
+    Except AuditError Bool :=
+  (allTopologicalOrders subject.graph).allM fun order => do
+    let candidate ← traverseAcyclicWithOrder subject.evalNode subject.graph claims order
+    return claims.all fun claim =>
+      (candidate.finalDecisions.lookup claim.claimantId).getD .escalate ==
+        (reference.finalDecisions.lookup claim.claimantId).getD .escalate
+
+-- For malformed endpoints, reproduce the order whose length and membership
+-- Rust checks before evaluating any claims.
+private def malformedObservableOrder (graph : AuditGovernanceGraph)
+    (eligible : List AuditNodeId) : Nat → List AuditNodeId → List AuditNodeId
+  | 0, _ => []
+  | fuel + 1, remaining =>
+    match (readyNodes graph remaining).find? eligible.contains with
+    | none => []
+    | some id => id :: malformedObservableOrder graph eligible fuel (removeNodeId id remaining)
+
+/-- The raw Rust observable checker skips empty graphs and reachable cycles
+before validating its canonical topological order. A graph with unresolved
+endpoints can reach either branch. -/
+def auditObservableGraphEligible (graph : AuditGovernanceGraph) : Except AuditError Bool := do
+  if graph.nodes.isEmpty then return false
+  let nodes := graphNodeIds graph
+  let missing := graph.edges.findSome? fun edge =>
+    if !nodes.contains edge.fromNode then some edge.fromNode
+    else if !nodes.contains edge.toNode then some edge.toNode else none
+  match missing with
+  | none => return (detectAuditCycles graph).isEmpty
+  | some missingId =>
+    let vertices := canonicalStrings (nodes ++ graph.edges.flatMap fun e => [e.fromNode, e.toNode])
+    -- The raw Rust DFS starts at real nodes but follows edges through missing
+    -- endpoints. Include those endpoints in the graph used for reachability only.
+    let endpointGraph : AuditGovernanceGraph :=
+      ⟨vertices.map (fun id => .binary id id [] .permit .firstMatch), graph.edges⟩
+    let reachable := reachableFromAux endpointGraph vertices.length nodes nodes
+    if reachable.any (fun id =>
+        let next := outgoingSuccessors endpointGraph id
+        (reachableFromAux endpointGraph vertices.length next next).contains id) then return false
+    -- Rust seeds Kahn's algorithm with real roots. A missing target may later
+    -- enter its queue, while a missing source can leave its descendants blocked.
+    let eligible := nodes ++ graph.edges.map (·.toNode)
+    let order := malformedObservableOrder graph eligible vertices.length vertices
+    if order.length != nodes.length then
+      throw (.invalidInput "topological order must include every node exactly once")
+    throw (.invalidEdgeReference ((order.find? fun id => !nodes.contains id).getD missingId))
+
+/-- Validate each runtime claimant before testing the canonical traversal. The
+all-profile representation also supports repeated abstract claims, so runtime
+identifier uniqueness is checked at the observable entry point. -/
+def auditObservableCanonicalTraversal (subject : AuditSubject) (claims : List AuditGovernanceClaim) :
+    Except AuditError AuditTraversalResult := do
+  let mut seen : List AuditClaimantId := []
+  for claim in claims do
+    if auditRuntimeBlank claim.claimantId then throw (.invalidClaimantId claim.claimantId)
+    validateAuditGovernanceClaim claim
+    if seen.contains claim.claimantId then throw (.duplicateClaimantId claim.claimantId)
+    seen := claim.claimantId :: seen
+  traverseAcyclic subject.evalNode subject.graph claims
+
+/-- Observable-determinacy verdict over the supplied claim corpus. The Rust
+checker validates the graph and canonical traversal before applying its search budgets. -/
+def auditObservableDeterminacyStatus (subject : AuditSubject)
+    (claims : List AuditGovernanceClaim) : Except AuditError AuditCheckStatus := do
+  let graph := subject.graph
+  if !(← auditObservableGraphEligible graph) then return .skipped
+  let reference ← auditObservableCanonicalTraversal subject claims
+  if graph.nodes.length > 10 then return .skipped
+  if countTopologicalOrdersUpTo graph (observableDeterminacyOrderLimit + 1) >
+      observableDeterminacyOrderLimit then return .skipped
+  return if ← auditObservableOrdersAgree subject claims reference then .passed else .failed
 
 end Legitimacy

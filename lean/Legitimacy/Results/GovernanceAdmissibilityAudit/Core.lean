@@ -318,4 +318,12 @@ lemma syntheticClaimsCoreForNodes_has_baseline
   unfold syntheticClaimsCoreForNodes
   simp
 
+/-- True when Rust's Unicode `str::trim` leaves the string empty.
+The scalar ranges are the Unicode `White_Space` property. -/
+def auditRuntimeBlank (value : String) : Bool :=
+  value.toList.all fun c =>
+    let n := c.toNat
+    (0x09 ≤ n && n ≤ 0x0D) || (0x2000 ≤ n && n ≤ 0x200A) ||
+      [0x20, 0x85, 0xA0, 0x1680, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000].contains n
+
 end Legitimacy

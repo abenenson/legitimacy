@@ -386,12 +386,12 @@ def auditCheckStatus
   let hasCycles := !(detectAuditCycles subject.graph).isEmpty
   match check with
   | .observableDeterminacy =>
-      if hasCycles then pure .skipped
-      else if subject.graph.nodes.isEmpty then pure .skipped
-      else if auditTraversalDeterministic subject claims then
-        pure .passed
-      else
-        pure .failed
+      -- The legacy traversal Boolean admits acyclic passthrough graphs and
+      -- over-budget searches without checking their observations. At this
+      -- boundary a completed search yields a verdict, a skipped search
+      -- leaves the obligation undischarged, and a traversal error propagates
+      -- to the caller through Except.
+      auditObservableDeterminacyStatus subject claims
   | .nonvacuous =>
       if ← auditGraphNonvacuous subject.evalNode subject.graph claims then
         pure .passed
@@ -617,12 +617,12 @@ def auditCheck
 def governanceAdmissibilitySummary?
     (subject : AuditSubject) :
     Except AuditError AuditSummary := do
-  let claims := auditGraphClaims subject
   let reports <- auditCheckOrder.mapM fun check => do
     let status <- auditCheckStatus subject check
     pure { check := check, status := status }
   pure
-    { traversalDeterministic := auditTraversalDeterministic subject claims
+    { traversalDeterministic := reports.any fun report =>
+        report.check == .observableDeterminacy && report.status == .passed
       checks := reports }
 
 /-- First check that blocks theorem-facing legitimacy. Failed checks reject;

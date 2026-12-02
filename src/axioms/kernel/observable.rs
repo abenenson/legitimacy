@@ -21,18 +21,11 @@
 //! that return `Pass` with `perturbations_tested > 0` have been
 //! mechanically order-independence-checked by exhaustive enumeration.
 //!
-//! Implementation note: feasible graphs are checked by exhaustive
-//! topological-order enumeration. Lean now also proves
-//! `auditTraversalDeterministic_of_acyclic_passthrough` for the
-//! passthrough-only acyclic class. This Rust runtime still uses
-//! `Skipped` for over-limit graphs because it does not yet verify that an
-//! arbitrary over-limit input belongs to that Lean structural class before
-//! returning.
-//!
-//! Lean audit fixtures: `auditTraversalDeterministic_of_acyclic_passthrough`
-//! proves the structural passthrough-only acyclic predicate, and
-//! `audit_traversal_confluence` proves the concrete compiler-audit
-//! traversal-confluence slice.
+//! The Lean audit dispatcher uses `auditObservableDeterminacyStatus` to
+//! validate the canonical traversal, apply both limits, and compare the
+//! final decisions for the supplied claimants across legal orders. The
+//! separate `auditTraversalDeterministic_of_acyclic_passthrough` theorem
+//! describes the structural Boolean used by the older fixtures.
 
 use super::{AxiomVerdict, KernelAxiom};
 use crate::{
